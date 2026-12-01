@@ -295,7 +295,7 @@ export function ApplyServiceModal({ service, onClose }: ApplyServiceModalProps) 
                     htmlFor="apply-income"
                     className="block text-xs font-semibold text-[#263238] dark:text-[#DCE4E6] mb-1.5"
                   >
-                    Declared Annual Income (USD)
+                    Declared Annual Income (INR ₹)
                   </label>
                   <input
                     id="apply-income"

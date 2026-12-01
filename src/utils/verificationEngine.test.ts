@@ -57,7 +57,7 @@ test('runAIVerification scores complete valid applications at 100 and requires h
     formData: {
       applicantFullName: INITIAL_CITIZEN_PROFILE.fullName,
       declaredAddress: INITIAL_CITIZEN_PROFILE.address,
-      annualIncome: 52000,
+      annualIncome: 420000,
       applicantAge: 32,
       purpose: 'Grant application',
       consentToShareVerifiedId: true,

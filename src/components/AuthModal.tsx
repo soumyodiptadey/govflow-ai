@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  AlertTriangle,
   CheckCircle2,
+  ExternalLink,
   Loader2,
   Lock,
   Mail,
   Phone,
+  RefreshCw,
   ShieldCheck,
   User,
   UserCheck,
@@ -14,6 +17,23 @@ import {
 import { useCivic } from '../context/CivicContext';
 import { supabase } from '../lib/supabase';
 import type { UserRole } from '../types/civic';
+
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ?? '';
+const SUPABASE_ANON_KEY =
+  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ||
+  (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)?.trim() ||
+  '';
+const SUPABASE_PROJECT_REF = SUPABASE_URL.replace(/^https?:\/\//, '').split('.')[0] || '';
+const SUPABASE_PROVIDERS_URL = SUPABASE_PROJECT_REF
+  ? `https://supabase.com/dashboard/project/${SUPABASE_PROJECT_REF}/auth/providers`
+  : 'https://supabase.com/dashboard';
+const SUPABASE_CALLBACK_URL = SUPABASE_URL ? `${SUPABASE_URL}/auth/v1/callback` : '';
+
+interface AuthProviderSettings {
+  google: boolean;
+  phone: boolean;
+  email: boolean;
+}
 
 interface AuthModalProps {
   mode: 'login' | 'register';
@@ -52,13 +72,39 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
+  const [providerNotice, setProviderNotice] = useState<'google' | 'phone' | null>(null);
+  const [providerSettings, setProviderSettings] = useState<AuthProviderSettings | null>(null);
+
+  const checkProviderSettings = async (): Promise<AuthProviderSettings | null> => {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
+        headers: { apikey: SUPABASE_ANON_KEY },
+      });
+      if (!res.ok) return null;
+      const json = (await res.json()) as {
+        external?: { google?: boolean; phone?: boolean; email?: boolean };
+      };
+      const parsed: AuthProviderSettings = {
+        google: Boolean(json.external?.google),
+        phone: Boolean(json.external?.phone),
+        email: json.external?.email !== false,
+      };
+      setProviderSettings(parsed);
+      return parsed;
+    } catch {
+      return null;
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
     setError(null);
     setInfoMessage(null);
+    setProviderNotice(null);
     setOtpSent(false);
     setOtpCode('');
+    void checkProviderSettings();
   }, [open, mode, channel, emailSubMode]);
 
   if (!open) return null;
@@ -68,16 +114,24 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
   const handleGoogleLogin = async () => {
     setError(null);
     setInfoMessage(null);
+    setProviderNotice(null);
     if (!supabase) {
       setError('Database auth is not configured in this environment.');
       return;
     }
     setLoading(true);
     try {
-      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      const latestSettings = await checkProviderSettings();
+      if (latestSettings && !latestSettings.google) {
+        setProviderNotice('google');
+        return;
+      }
+
+      const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
           redirectTo: `${window.location.origin}${destinationRoute}`,
+          skipBrowserRedirect: true,
           queryParams: {
             access_type: 'offline',
             prompt: 'select_account',
@@ -86,12 +140,14 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
       });
       if (oauthError) {
         if (oauthError.message.toLowerCase().includes('provider is not enabled')) {
-          setError(
-            'Google OAuth is not enabled yet in Supabase Authentication → Providers → Google. Add your Google Client ID & Secret there to activate Google sign-in.'
-          );
+          setProviderNotice('google');
         } else {
           setError(oauthError.message);
         }
+        return;
+      }
+      if (data?.url) {
+        window.location.assign(data.url);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to start Google sign-in.');
@@ -231,6 +287,11 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
     setLoading(true);
     try {
       if (!otpSent) {
+        const latestSettings = await checkProviderSettings();
+        if (latestSettings && !latestSettings.phone) {
+          setProviderNotice('phone');
+          return;
+        }
         const { error: phoneError } = await supabase.auth.signInWithOtp({
           phone: fullPhone,
           options: {
@@ -373,6 +434,85 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
             <span>Continue with Google</span>
           </button>
         </div>
+
+        {providerNotice === 'google' && (
+          <div className="mt-3 p-3.5 rounded-xl bg-[#FFFBEB] dark:bg-[#B45309]/15 border border-[#FDE68A] dark:border-[#92400E] text-xs space-y-2">
+            <div className="flex items-start gap-2 text-[#92400E] dark:text-[#FCD34D]">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <p className="font-semibold">Google OAuth needs your Client ID &amp; Secret in Supabase</p>
+                <p className="mt-0.5 leading-relaxed opacity-90">
+                  Enable <strong>Google</strong> in Supabase Auth Providers and paste your Google
+                  Cloud OAuth credentials using callback URI:
+                </p>
+                {SUPABASE_CALLBACK_URL && (
+                  <code className="mt-1 block px-2 py-1 rounded bg-white/80 dark:bg-[#202729] font-mono text-[11px] break-all text-[#263238] dark:text-[#F3F7F7]">
+                    {SUPABASE_CALLBACK_URL}
+                  </code>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pl-6">
+              <a
+                href={SUPABASE_PROVIDERS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-teal px-3 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1"
+              >
+                <span>Open Supabase Providers</span>
+                <ExternalLink className="w-3 h-3" aria-hidden="true" />
+              </a>
+              <button
+                type="button"
+                onClick={() => void handleGoogleLogin()}
+                className="btn-soft-teal px-3 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1"
+              >
+                <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                <span>Re-check &amp; Retry</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {providerNotice === 'phone' && (
+          <div className="mt-3 p-3.5 rounded-xl bg-[#FFFBEB] dark:bg-[#B45309]/15 border border-[#FDE68A] dark:border-[#92400E] text-xs space-y-2">
+            <div className="flex items-start gap-2 text-[#92400E] dark:text-[#FCD34D]">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <p className="font-semibold">Phone SMS OTP needs an SMS provider in Supabase</p>
+                <p className="mt-0.5 leading-relaxed opacity-90">
+                  Enable <strong>Phone</strong> in Supabase Auth Providers with Twilio / MSG91 to
+                  deliver SMS OTPs (or use Email / Email OTP right now).
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pl-6">
+              <a
+                href={SUPABASE_PROVIDERS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-teal px-3 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1"
+              >
+                <span>Open Supabase Phone Settings</span>
+                <ExternalLink className="w-3 h-3" aria-hidden="true" />
+              </a>
+              <button
+                type="button"
+                onClick={() => void checkProviderSettings()}
+                className="btn-soft-teal px-3 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1"
+              >
+                <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                <span>Re-check Status</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {providerSettings && providerSettings.google && (
+          <p className="mt-2 text-[11px] text-[#16803C] dark:text-[#5CD68D] text-center">
+            Google OAuth is active and ready.
+          </p>
+        )}
 
         <div className="my-4 flex items-center gap-3 text-[11px] text-[#78858B] dark:text-[#8E9CA2]">
           <span className="h-px flex-1 bg-[#E6EBED] dark:bg-[#384447]" />

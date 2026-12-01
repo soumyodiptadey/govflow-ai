@@ -419,7 +419,7 @@ export function AIAssistantPage() {
                         htmlFor="guided-income"
                         className="block text-xs font-semibold text-[#263238] dark:text-[#DCE4E6] mb-1"
                       >
-                        Annual Income (USD)
+                        Annual Income (INR ₹)
                       </label>
                       <input
                         id="guided-income"

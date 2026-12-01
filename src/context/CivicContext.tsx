@@ -38,7 +38,7 @@ import type {
 } from '../types/civic';
 import { runAIVerification } from '../utils/verificationEngine';
 
-const STORAGE_STATE_KEY = 'govflow-ai-state-v1';
+const STORAGE_STATE_KEY = 'govflow-ai-state-v2';
 
 function loadStoredState<T>(key: string, fallback: T): T {
   try {

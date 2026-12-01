@@ -168,7 +168,7 @@ export function runAIVerification(input: VerificationInput): AIVerificationRepor
   ) {
     eligibilityPassed = false;
     eligibilityFailures.push(
-      `Declared annual income ($${formData.annualIncome.toLocaleString()}) exceeds program ceiling ($${service.requiresIncomeLimit.toLocaleString()}).`
+      `Declared annual income (₹${formData.annualIncome.toLocaleString('en-IN')}) exceeds program ceiling (₹${service.requiresIncomeLimit.toLocaleString('en-IN')}).`
     );
   }
 
