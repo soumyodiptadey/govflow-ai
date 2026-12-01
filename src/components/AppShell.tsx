@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCivic } from '../context/CivicContext';
+import { AuthModal } from './AuthModal';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
 interface NavItem {
@@ -53,10 +54,13 @@ const ROUTE_TITLES: Record<string, string> = {
 };
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { role, switchRole, citizen, officer, unreadCount, logout } = useCivic();
+  const { role, switchRole, citizen, officer, unreadCount, logout, authUser, isAuthenticated } =
+    useCivic();
   const location = useLocation();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
 
   const basePath = '/' + (location.pathname.split('/')[1] || 'dashboard');
   const pageTitle = ROUTE_TITLES[basePath] ?? 'GovFlow Ai Portal';
@@ -75,7 +79,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const activeUser =
     effectiveRole === 'officer'
       ? { name: officer.name, subtitle: officer.title, avatar: officer.avatarUrl }
-      : { name: citizen.fullName, subtitle: 'Verified Citizen', avatar: citizen.avatarUrl };
+      : {
+          name: authUser?.fullName || citizen.fullName,
+          subtitle: authUser
+            ? `${authUser.provider.toUpperCase()} Verified`
+            : 'Demo Preview Mode',
+          avatar: citizen.avatarUrl,
+        };
 
   return (
     <div className="min-h-screen bg-[#F5F7F8] dark:bg-[#202729] text-[#263238] dark:text-[#F3F7F7] flex flex-col lg:flex-row">
@@ -173,11 +183,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => {
-                logout();
-                navigate('/');
+                void logout().then(() => navigate('/'));
               }}
-              aria-label="Return to landing page"
-              title="Back to Home"
+              aria-label="Sign out and return to landing page"
+              title="Sign Out"
               className="w-8 h-8 rounded-lg flex items-center justify-center text-[#5C6B73] hover:bg-[#F5F7F8] dark:text-[#A3B1B6] dark:hover:bg-[#2B3436] shrink-0"
             >
               <LogOut className="w-4 h-4" />
@@ -244,6 +253,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 Officer
               </button>
             </div>
+
+            {!isAuthenticated || !authUser ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('login');
+                  setAuthOpen(true);
+                }}
+                className="btn-teal px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap"
+              >
+                Sign In
+              </button>
+            ) : null}
 
             <ThemeSwitcher compact />
 
@@ -401,6 +423,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </NavLink>
         ))}
       </nav>
+
+      <AuthModal
+        mode={authMode}
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onSwitchMode={(next) => setAuthMode(next)}
+      />
     </div>
   );
 }

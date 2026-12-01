@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   CheckCircle2,
+  ExternalLink,
   FileCheck2,
   Lock,
   ShieldCheck,
@@ -9,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCivic } from '../context/CivicContext';
+import { DOCUMENT_PORTAL_MAP, SERVICE_PORTAL_MAP } from '../data/indianGovPortals';
 import type { ApplicationRecord, GovernmentService, SubmittedDocument } from '../types/civic';
 import { ServiceIcon } from './ServiceIcon';
 
@@ -57,6 +59,8 @@ export function ApplyServiceModal({ service, onClose }: ApplyServiceModalProps) 
   }, [service, citizen.fullName, citizen.address, citizen.annualIncomeDeclared, citizen.residencyYears, vaultNames]);
 
   if (!service) return null;
+
+  const serviceGovPortal = SERVICE_PORTAL_MAP[service.id];
 
   const toggleDoc = (docName: string) => {
     setAttachedDocs((prev) =>
@@ -203,15 +207,33 @@ export function ApplyServiceModal({ service, onClose }: ApplyServiceModalProps) 
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="pt-5 space-y-5" noValidate>
-            <div className="p-4 rounded-2xl bg-[#F5F7F8] dark:bg-[#202729] flex items-start gap-3">
-              <ShieldCheck className="w-5 h-5 text-[#20B8A9] shrink-0 mt-0.5" aria-hidden="true" />
-              <div className="text-xs leading-relaxed text-[#5C6B73] dark:text-[#A3B1B6]">
-                <span className="font-semibold text-[#263238] dark:text-[#F3F7F7]">
-                  Verified Identity Available (••••-••••-4821)
-                </span>{' '}
-                — Your verified profile fields are pre-filled locally. Data is never shared with{' '}
-                {service.departmentName} until you grant consent below.
+            <div className="p-4 rounded-2xl bg-[#F5F7F8] dark:bg-[#202729] space-y-2">
+              <div className="flex items-start gap-3">
+                <ShieldCheck className="w-5 h-5 text-[#20B8A9] shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="text-xs leading-relaxed text-[#5C6B73] dark:text-[#A3B1B6]">
+                  <span className="font-semibold text-[#263238] dark:text-[#F3F7F7]">
+                    Verified Identity Available (••••-••••-4821)
+                  </span>{' '}
+                  — Your verified profile fields are pre-filled locally. Data is never shared with{' '}
+                  {service.departmentName} until you grant consent below.
+                </div>
               </div>
+              {serviceGovPortal && (
+                <div className="pl-8 flex flex-wrap items-center gap-2 text-xs">
+                  <span className="text-[#5C6B73] dark:text-[#A3B1B6]">
+                    Official Indian Gov Portal:
+                  </span>
+                  <a
+                    href={serviceGovPortal.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
+                  >
+                    <span>{serviceGovPortal.portalName}</span>
+                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                  </a>
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -331,6 +353,7 @@ export function ApplyServiceModal({ service, onClose }: ApplyServiceModalProps) 
                 {service.requiredDocuments.map((docName) => {
                   const isAttached = attachedDocs.includes(docName);
                   const inVault = vaultNames.has(docName);
+                  const docPortal = DOCUMENT_PORTAL_MAP[docName];
                   return (
                     <div
                       key={docName}
@@ -340,9 +363,25 @@ export function ApplyServiceModal({ service, onClose }: ApplyServiceModalProps) 
                         <p className="text-sm font-medium text-[#263238] dark:text-[#F3F7F7] truncate">
                           {docName}
                         </p>
-                        <p className="text-xs text-[#5C6B73] dark:text-[#A3B1B6]">
-                          {inVault ? 'Available in Encrypted Identity Vault' : 'Direct upload required'}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5C6B73] dark:text-[#A3B1B6]">
+                          <span>
+                            {inVault ? 'Available in Encrypted Identity Vault' : 'Direct upload required'}
+                          </span>
+                          {docPortal && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <a
+                                href={docPortal.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
+                              >
+                                <span>{docPortal.portalName}</span>
+                                <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                              </a>
+                            </>
+                          )}
+                        </div>
                       </div>
                       <button
                         type="button"

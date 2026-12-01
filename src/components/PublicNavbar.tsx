@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, Shield, X } from 'lucide-react';
+import { useCivic } from '../context/CivicContext';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
 interface PublicNavbarProps {
@@ -9,6 +10,7 @@ interface PublicNavbarProps {
 
 export function PublicNavbar({ onOpenAuth }: PublicNavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { authUser, isAuthenticated, logout } = useCivic();
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#252E30]/95 backdrop-blur-md border-b border-[#E6EBED] dark:border-[#384447]">
@@ -64,20 +66,40 @@ export function PublicNavbar({ onOpenAuth }: PublicNavbarProps) {
         {/* Zone 3: Theme + Login/Register controls */}
         <div className="hidden md:flex items-center gap-3 shrink-0">
           <ThemeSwitcher compact />
-          <button
-            type="button"
-            onClick={() => onOpenAuth('login')}
-            className="px-3.5 py-2 rounded-xl text-sm font-semibold text-[#263238] dark:text-[#F3F7F7] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436] whitespace-nowrap shrink-0"
-          >
-            Login
-          </button>
-          <button
-            type="button"
-            onClick={() => onOpenAuth('register')}
-            className="btn-teal px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0"
-          >
-            Register
-          </button>
+          {isAuthenticated && authUser ? (
+            <>
+              <Link
+                to="/dashboard"
+                className="btn-teal px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0"
+              >
+                Open Portal ({authUser.fullName.split(' ')[0]})
+              </Link>
+              <button
+                type="button"
+                onClick={() => void logout()}
+                className="px-3.5 py-2 rounded-xl text-sm font-semibold text-[#5C6B73] dark:text-[#A3B1B6] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436] whitespace-nowrap shrink-0"
+              >
+                Sign Out
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('login')}
+                className="px-3.5 py-2 rounded-xl text-sm font-semibold text-[#263238] dark:text-[#F3F7F7] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436] whitespace-nowrap shrink-0"
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('register')}
+                className="btn-teal px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0"
+              >
+                Register
+              </button>
+            </>
+          )}
         </div>
 
         {/* Mobile menu button */}
@@ -136,26 +158,50 @@ export function PublicNavbar({ onOpenAuth }: PublicNavbarProps) {
             </a>
           </nav>
           <div className="pt-2 border-t border-[#E6EBED] dark:border-[#384447] grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenAuth('login');
-              }}
-              className="btn-soft-teal py-2.5 rounded-xl text-sm font-semibold"
-            >
-              Login
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenAuth('register');
-              }}
-              className="btn-teal py-2.5 rounded-xl text-sm font-semibold"
-            >
-              Register
-            </button>
+            {isAuthenticated && authUser ? (
+              <>
+                <Link
+                  to="/dashboard"
+                  onClick={() => setMobileOpen(false)}
+                  className="btn-teal py-2.5 rounded-xl text-sm font-semibold text-center"
+                >
+                  Open Portal
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    void logout();
+                  }}
+                  className="btn-soft-teal py-2.5 rounded-xl text-sm font-semibold"
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onOpenAuth('login');
+                  }}
+                  className="btn-soft-teal py-2.5 rounded-xl text-sm font-semibold"
+                >
+                  Login
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onOpenAuth('register');
+                  }}
+                  className="btn-teal py-2.5 rounded-xl text-sm font-semibold"
+                >
+                  Register
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}

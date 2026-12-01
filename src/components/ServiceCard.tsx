@@ -1,4 +1,5 @@
-import { ArrowRight, Clock, FileText } from 'lucide-react';
+import { ArrowRight, Clock, ExternalLink, FileText } from 'lucide-react';
+import { SERVICE_PORTAL_MAP } from '../data/indianGovPortals';
 import type { GovernmentService } from '../types/civic';
 import { ServiceIcon } from './ServiceIcon';
 
@@ -9,6 +10,7 @@ interface ServiceCardProps {
 }
 
 export function ServiceCard({ service, onApply, compact = false }: ServiceCardProps) {
+  const govPortal = SERVICE_PORTAL_MAP[service.id];
   return (
     <article className="civic-card p-6 flex flex-col justify-between gap-5 hover:border-[#20B8A9]/45 dark:hover:border-[#38C9B8]/45 transition-colors">
       <div className="space-y-4">
@@ -56,6 +58,20 @@ export function ServiceCard({ service, onApply, compact = false }: ServiceCardPr
                 {service.requiredDocuments.join(' · ')}
               </p>
             </div>
+
+            {govPortal && (
+              <div className="pt-1">
+                <a
+                  href={govPortal.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
+                >
+                  <span>Indian Gov Portal: {govPortal.portalName}</span>
+                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                </a>
+              </div>
+            )}
           </div>
         )}
       </div>

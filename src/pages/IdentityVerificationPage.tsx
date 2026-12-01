@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import {
+  Database,
+  ExternalLink,
   Eye,
   EyeOff,
   FileCheck2,
+  Globe,
   KeyRound,
   Lock,
   MonitorSmartphone,
@@ -12,6 +15,7 @@ import {
 } from 'lucide-react';
 import { IdentityStatusText } from '../components/StatusIndicator';
 import { useCivic } from '../context/CivicContext';
+import { INDIAN_GOV_PORTALS, type IndianGovPortal } from '../data/indianGovPortals';
 import type { IdentityVerificationState } from '../types/civic';
 import { maskIdentifier } from '../utils/verificationEngine';
 
@@ -22,9 +26,22 @@ const VERIFICATION_STATES: IdentityVerificationState[] = [
   'Not Verified',
 ];
 
+const PORTAL_CATEGORIES: (IndianGovPortal['category'] | 'All')[] = [
+  'All',
+  'Identity & KYC',
+  'Civil & Residence',
+  'Tax & Business',
+  'Transport',
+  'Health & Welfare',
+  'Education',
+  'Land & Urban',
+];
+
 export function IdentityVerificationPage() {
   const {
     citizen,
+    authUser,
+    loginHistory,
     auditLogs,
     toggleConsent,
     addVaultDocument,
@@ -39,6 +56,12 @@ export function IdentityVerificationPage() {
   const [docName, setDocName] = useState('');
   const [docIssuer, setDocIssuer] = useState('');
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [portalCategory, setPortalCategory] = useState<IndianGovPortal['category'] | 'All'>('All');
+
+  const filteredPortals =
+    portalCategory === 'All'
+      ? INDIAN_GOV_PORTALS
+      : INDIAN_GOV_PORTALS.filter((p) => p.category === portalCategory);
 
   const handleToggleReveal = () => {
     const next = !revealId;
@@ -368,6 +391,117 @@ export function IdentityVerificationPage() {
             </tbody>
           </table>
         </div>
+      </section>
+
+      {/* Connected Indian Government Portals & Document Sources */}
+      <section className="civic-card p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-lg font-bold text-[#263238] dark:text-[#F3F7F7] flex items-center gap-2">
+              <Globe className="w-4 h-4 text-[#20B8A9]" aria-hidden="true" />
+              <span>Connected Indian Government Portals</span>
+            </h2>
+            <p className="mt-1 text-xs text-[#5C6B73] dark:text-[#A3B1B6]">
+              Direct official `.gov.in` document sources mapped to your service requirements.
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            {PORTAL_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setPortalCategory(cat)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 ${
+                  portalCategory === cat
+                    ? 'btn-teal'
+                    : 'bg-[#F5F7F8] dark:bg-[#202729] text-[#5C6B73] dark:text-[#A3B1B6]'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {filteredPortals.map((portal) => (
+            <div
+              key={portal.id}
+              className="p-4 rounded-2xl border border-[#E6EBED] dark:border-[#384447] bg-[#F5F7F8]/60 dark:bg-[#202729]/60 flex flex-col justify-between gap-3"
+            >
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-[#158479] dark:text-[#58D6C7]">
+                    {portal.category}
+                  </span>
+                  <span className="text-[11px] font-mono text-[#78858B] truncate">
+                    {new URL(portal.url).hostname}
+                  </span>
+                </div>
+                <h3 className="font-display text-sm font-bold text-[#263238] dark:text-[#F3F7F7]">
+                  {portal.name}
+                </h3>
+                <p className="text-xs leading-relaxed text-[#5C6B73] dark:text-[#A3B1B6]">
+                  {portal.description}
+                </p>
+                <p className="text-[11px] text-[#5C6B73] dark:text-[#8E9CA2]">
+                  <strong className="text-[#263238] dark:text-[#DCE4E6]">Documents:</strong>{' '}
+                  {portal.documentsCovered.join(', ')}
+                </p>
+              </div>
+              <a
+                href={portal.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-soft-teal inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold"
+              >
+                <span>Open Official Portal</span>
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Database Login History (Supabase Postgres) */}
+      <section className="civic-card p-6 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-lg font-bold text-[#263238] dark:text-[#F3F7F7] flex items-center gap-2">
+              <Database className="w-4 h-4 text-[#20B8A9]" aria-hidden="true" />
+              <span>Database Login & Account Records</span>
+            </h2>
+            <p className="mt-1 text-xs text-[#5C6B73] dark:text-[#A3B1B6]">
+              {authUser
+                ? `Signed in via ${authUser.provider} (${authUser.email || authUser.phone || authUser.id}) — stored in Supabase Postgres.`
+                : 'Sign in with Google, Email, or Phone Number to sync your profile and login history in Postgres.'}
+            </p>
+          </div>
+        </div>
+
+        {loginHistory.length > 0 ? (
+          <div className="divide-y divide-[#E6EBED] dark:divide-[#384447]">
+            {loginHistory.slice(0, 5).map((entry) => (
+              <div key={entry.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
+                <div>
+                  <span className="font-semibold text-[#263238] dark:text-[#F3F7F7] uppercase">
+                    {entry.login_method}
+                  </span>{' '}
+                  <span className="text-[#5C6B73] dark:text-[#A3B1B6]">
+                    · {entry.identifier} · {entry.role}
+                  </span>
+                </div>
+                <span className="font-mono text-[#78858B]">
+                  {new Date(entry.created_at).toLocaleString()}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-[#5C6B73] dark:text-[#A3B1B6]">
+            No database sign-in events recorded for the current session yet.
+          </p>
+        )}
       </section>
 
       {/* Consent-Based Departmental Data Sharing + Audit Log */}

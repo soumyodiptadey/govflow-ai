@@ -1,5 +1,7 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
 import {
+  ASSET_PATHS,
   GOVERNMENT_SERVICES,
   INITIAL_APPLICATIONS,
   INITIAL_AUDIT_LOGS,
@@ -9,6 +11,17 @@ import {
   INITIAL_NOTIFICATIONS,
   OFFICER_PROFILE,
 } from '../data/mockData';
+import {
+  fetchUserApplications,
+  fetchUserLoginHistory,
+  fetchUserVaultDocuments,
+  insertUserVaultDocument,
+  maskPhoneNumber,
+  syncUserProfileOnLogin,
+  upsertUserApplication,
+  type DbLoginEvent,
+} from '../lib/civicDatabase';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type {
   ApplicationFormData,
   ApplicationRecord,
@@ -51,11 +64,24 @@ interface OfficerDecisionInput {
   officerName?: string;
 }
 
+export interface AuthenticatedAccount {
+  id: string;
+  email: string | null;
+  phone: string | null;
+  fullName: string;
+  provider: string;
+  avatarUrl: string | null;
+}
+
 interface CivicContextValue {
   isAuthenticated: boolean;
+  authLoading: boolean;
+  authUser: AuthenticatedAccount | null;
+  loginHistory: DbLoginEvent[];
+  supabaseReady: boolean;
   role: UserRole;
   login: (role: UserRole, email?: string) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
   switchRole: (role: UserRole) => void;
   citizen: CitizenProfile;
   officer: typeof OFFICER_PROFILE;
@@ -98,7 +124,11 @@ function formatNow(): string {
 }
 
 export function CivicProvider({ children }: { children: React.ReactNode }) {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [authLoading, setAuthLoading] = useState<boolean>(isSupabaseConfigured);
+  const [authUser, setAuthUser] = useState<AuthenticatedAccount | null>(null);
+  const [loginHistory, setLoginHistory] = useState<DbLoginEvent[]>([]);
+  const lastSyncedSessionRef = useRef<string | null>(null);
   const [role, setRole] = useState<UserRole>('citizen');
   const [citizen, setCitizen] = useState<CitizenProfile>(() =>
     loadStoredState('citizen', INITIAL_CITIZEN_PROFILE)
@@ -137,6 +167,117 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
     }
   }, [citizen, applications, departments, notifications, notificationPrefs, auditLogs]);
 
+  const applySupabaseUser = useCallback(async (user: User | null, eventType?: string) => {
+    if (!user) {
+      lastSyncedSessionRef.current = null;
+      setAuthUser(null);
+      setLoginHistory([]);
+      setIsAuthenticated(false);
+      setAuthLoading(false);
+      return;
+    }
+
+    const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+    const appMeta = (user.app_metadata ?? {}) as Record<string, unknown>;
+    const provider =
+      (appMeta.provider as string | undefined) ||
+      (user.phone && !user.email ? 'phone' : 'email');
+
+    const fullName =
+      (meta.full_name as string | undefined) ||
+      (meta.name as string | undefined) ||
+      user.email?.split('@')[0] ||
+      (user.phone ? `Citizen ${user.phone.slice(-4)}` : INITIAL_CITIZEN_PROFILE.fullName);
+
+    const avatarUrl =
+      (meta.avatar_url as string | undefined) ||
+      (meta.picture as string | undefined) ||
+      null;
+
+    const userRole: UserRole = meta.role === 'officer' ? 'officer' : 'citizen';
+
+    setAuthUser({
+      id: user.id,
+      email: user.email ?? null,
+      phone: user.phone ?? null,
+      fullName,
+      provider,
+      avatarUrl,
+    });
+    setRole(userRole);
+    setIsAuthenticated(true);
+    setCitizen((prev) => ({
+      ...prev,
+      fullName,
+      email: user.email ?? prev.email,
+      phoneMasked: user.phone ? maskPhoneNumber(user.phone) : prev.phoneMasked,
+      avatarUrl: avatarUrl || ASSET_PATHS.citizenAvatar,
+    }));
+
+    const syncKey = `${user.id}:${eventType ?? 'init'}`;
+    if (lastSyncedSessionRef.current !== syncKey && eventType !== 'TOKEN_REFRESHED') {
+      lastSyncedSessionRef.current = syncKey;
+      const method =
+        provider === 'google'
+          ? 'google'
+          : user.phone && !user.email
+            ? 'phone_otp'
+            : 'email';
+      await syncUserProfileOnLogin(user, method, userRole).catch(() => {});
+    }
+
+    const [history, dbApps, dbDocs] = await Promise.all([
+      fetchUserLoginHistory(user.id).catch(() => []),
+      fetchUserApplications(user.id).catch(() => []),
+      fetchUserVaultDocuments(user.id).catch(() => []),
+    ]);
+
+    setLoginHistory(history);
+
+    if (dbApps.length > 0) {
+      setApplications((prev) => {
+        const byId = new Map(prev.map((a) => [a.id, a]));
+        for (const app of dbApps) {
+          byId.set(app.id, app);
+        }
+        return Array.from(byId.values());
+      });
+    }
+
+    if (dbDocs.length > 0) {
+      setCitizen((prev) => {
+        const existingNames = new Set(prev.vaultDocuments.map((d) => d.id));
+        const merged = [...dbDocs.filter((d) => !existingNames.has(d.id)), ...prev.vaultDocuments];
+        return { ...prev, vaultDocuments: merged };
+      });
+    }
+
+    setAuthLoading(false);
+  }, []);
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthLoading(false);
+      return;
+    }
+
+    let mounted = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!mounted) return;
+      void applySupabaseUser(data.session?.user ?? null, 'INITIAL_SESSION');
+    });
+
+    const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!mounted) return;
+      void applySupabaseUser(session?.user ?? null, event);
+    });
+
+    return () => {
+      mounted = false;
+      subscription.subscription.unsubscribe();
+    };
+  }, [applySupabaseUser]);
+
   const logAuditEvent = (action: string, resource: string) => {
     const actor =
       role === 'officer'
@@ -155,16 +296,25 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
     ]);
   };
 
-  const login = (nextRole: UserRole) => {
+  const login = (nextRole: UserRole, email?: string) => {
     setRole(nextRole);
     setIsAuthenticated(true);
+    if (email?.trim()) {
+      setCitizen((prev) => ({ ...prev, email: email.trim() }));
+    }
     logAuditEvent(
       `Authenticated as ${nextRole === 'officer' ? 'Government Officer' : 'Citizen'}`,
       'GovFlow Ai Portal'
     );
   };
 
-  const logout = () => {
+  const logout = async () => {
+    if (supabase) {
+      await supabase.auth.signOut().catch(() => {});
+    }
+    lastSyncedSessionRef.current = null;
+    setAuthUser(null);
+    setLoginHistory([]);
     setIsAuthenticated(false);
   };
 
@@ -274,6 +424,10 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
     };
 
     setApplications((prev) => [newApp, ...prev]);
+
+    if (authUser) {
+      void upsertUserApplication(authUser.id, newApp).catch(() => {});
+    }
 
     // Grant departmental consent if explicitly checked during application
     if (input.formData.consentToShareVerifiedId) {
@@ -533,22 +687,23 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
 
   const addVaultDocument = (name: string, issuer: string) => {
     const today = formatNow().slice(0, 10);
+    const newDoc = {
+      id: `vdoc-${Date.now()}`,
+      name,
+      issuer,
+      verifiedAt: today,
+      expiresAt: '2029-11-29',
+      status: 'Pending' as const,
+      maskedNumber: `DOC-•••-${Math.floor(1000 + Math.random() * 9000)}`,
+      fileSize: '940 KB · Encrypted AES-256',
+    };
     setCitizen((prev) => ({
       ...prev,
-      vaultDocuments: [
-        {
-          id: `vdoc-${Date.now()}`,
-          name,
-          issuer,
-          verifiedAt: today,
-          expiresAt: '2029-11-29',
-          status: 'Pending',
-          maskedNumber: `DOC-•••-${Math.floor(1000 + Math.random() * 9000)}`,
-          fileSize: '940 KB · Encrypted AES-256',
-        },
-        ...prev.vaultDocuments,
-      ],
+      vaultDocuments: [newDoc, ...prev.vaultDocuments],
     }));
+    if (authUser) {
+      void insertUserVaultDocument(authUser.id, newDoc).catch(() => {});
+    }
     logAuditEvent('Uploaded Encrypted Vault Document', name);
   };
 
@@ -637,6 +792,10 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
     <CivicContext.Provider
       value={{
         isAuthenticated,
+        authLoading,
+        authUser,
+        loginHistory,
+        supabaseReady: isSupabaseConfigured,
         role,
         login,
         logout,
