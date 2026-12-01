@@ -1,0 +1,6 @@
+{
+  "name": "GovFlow Ai",
+  "description": "AI-Powered Government Services Automation Platform — One Identity. Every Service. Faster Government.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

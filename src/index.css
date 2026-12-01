@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-civic-bg: #F5F7F8;
+  --color-civic-surface: #FFFFFF;
+  --color-civic-ink: #263238;
+  --color-civic-muted: #5C6B73;
+  --color-civic-border: #E6EBED;
+  --color-civic-teal: #20B8A9;
+  --color-civic-aqua: #38C9B8;
+  --color-civic-teal-deep: #158479;
+  --color-civic-tint: #E8F7F5;
+
+  --color-civic-dark-bg: #202729;
+  --color-civic-dark-nav: #252E30;
+  --color-civic-dark-surface: #2B3436;
+  --color-civic-dark-ink: #F3F7F7;
+  --color-civic-dark-muted: #A3B1B6;
+  --color-civic-dark-border: #384447;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  body {
+    transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  button, a, input, select, textarea {
+    transition:
+      background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 160ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  :focus-visible {
+    outline: 2px solid #20B8A9;
+    outline-offset: 2px;
+  }
+}
+
+.btn-teal {
+  background-image: linear-gradient(135deg, #20B8A9 0%, #38C9B8 100%);
+  color: #FFFFFF;
+}
+
+.btn-teal:hover {
+  filter: brightness(0.97);
+  box-shadow: 0 6px 18px -4px rgba(32, 184, 169, 0.36);
+}
+
+.btn-teal:active {
+  transform: scale(0.985);
+}
+
+.btn-soft-teal {
+  background-color: #E6F7F5;
+  color: #158479;
+}
+
+.btn-soft-teal:hover {
+  background-color: #D7F1EE;
+}
+
+.dark .btn-soft-teal {
+  background-color: rgba(32, 184, 169, 0.16);
+  color: #6CE0D2;
+}
+
+.dark .btn-soft-teal:hover {
+  background-color: rgba(32, 184, 169, 0.24);
+}
+
+.civic-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E6EBED;
+  border-radius: 20px;
+  box-shadow: 0 2px 10px rgba(38, 50, 56, 0.035);
+}
+
+.dark .civic-card {
+  background-color: #2B3436;
+  border-color: #384447;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

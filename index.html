@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GovFlow Ai — AI-Powered Government Services Platform</title>
+    <meta
+      name="description"
+      content="One Identity. Every Service. Faster Government. Unified AI-powered platform for digital government permits, certificates, licences, and citizen services."
+    />
+    <meta property="og:title" content="GovFlow Ai — AI-Powered Government Services Platform" />
+    <meta
+      property="og:description"
+      content="One Identity. Every Service. Faster Government. Unified AI-powered platform for digital government permits, certificates, licences, and citizen services."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('govflow-ai-theme') || 'light';
+          var isDark =
+            stored === 'dark' ||
+            (stored === 'system' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F5F7F8] text-[#263238] dark:bg-[#202729] dark:text-[#F3F7F7] antialiased selection:bg-[#20B8A9]/20 selection:text-[#158479] dark:selection:text-[#38C9B8]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
