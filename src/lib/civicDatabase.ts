@@ -62,6 +62,15 @@ export async function syncUserProfileOnLogin(
     (meta.picture as string | undefined) ||
     null;
 
+  const { data: existingProfile } = await supabase
+    .from('user_profiles')
+    .select('avatar_url')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  const effectiveAvatar =
+    (existingProfile as { avatar_url?: string | null } | null)?.avatar_url || avatarUrl;
+
   const profilePayload = {
     id: user.id,
     full_name: fullName,
@@ -69,7 +78,7 @@ export async function syncUserProfileOnLogin(
     phone: phoneValue,
     role,
     auth_provider: provider,
-    avatar_url: avatarUrl,
+    avatar_url: effectiveAvatar,
     last_login_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   };
@@ -91,6 +100,52 @@ export async function syncUserProfileOnLogin(
   });
 
   return (profileData as DbUserProfile | null) ?? null;
+}
+
+export async function uploadUserAvatar(
+  userId: string,
+  blob: Blob,
+  fallbackDataUrl: string
+): Promise<string> {
+  if (!supabase) return fallbackDataUrl;
+
+  let nextUrl = fallbackDataUrl;
+  const objectPath = `${userId}/avatar-${Date.now()}.jpg`;
+
+  const { error: uploadError } = await supabase.storage
+    .from('avatars')
+    .upload(objectPath, blob, {
+      contentType: 'image/jpeg',
+      upsert: true,
+    });
+
+  if (!uploadError) {
+    const { data: publicData } = supabase.storage.from('avatars').getPublicUrl(objectPath);
+    if (publicData?.publicUrl) {
+      nextUrl = publicData.publicUrl;
+    }
+  }
+
+  await supabase
+    .from('user_profiles')
+    .update({ avatar_url: nextUrl, updated_at: new Date().toISOString() })
+    .eq('id', userId);
+
+  // Only store short HTTPS URLs in JWT user_metadata to keep tokens lightweight
+  if (nextUrl.startsWith('http')) {
+    await supabase.auth.updateUser({ data: { avatar_url: nextUrl } }).catch(() => {});
+  }
+
+  return nextUrl;
+}
+
+export async function clearUserAvatar(userId: string): Promise<void> {
+  if (!supabase) return;
+  await supabase
+    .from('user_profiles')
+    .update({ avatar_url: null, updated_at: new Date().toISOString() })
+    .eq('id', userId);
+  await supabase.auth.updateUser({ data: { avatar_url: null } }).catch(() => {});
 }
 
 export async function fetchUserLoginHistory(userId: string): Promise<DbLoginEvent[]> {

@@ -20,17 +20,31 @@ function normalizePhone(raw: string): string | null {
   return cleaned;
 }
 
-async function trySendTwilioSms(phone: string, otp: string): Promise<boolean> {
+interface SmsSendResult {
+  sent: boolean;
+  provider?: string;
+  failureReason?: string;
+}
+
+async function trySendTwilioSms(phone: string, otp: string): Promise<SmsSendResult> {
   const sid = process.env.TWILIO_ACCOUNT_SID;
   const authToken = process.env.TWILIO_AUTH_TOKEN;
   const from = process.env.TWILIO_FROM_NUMBER;
-  if (!sid || !authToken || !from) return false;
+  const messagingServiceSid = process.env.TWILIO_MESSAGING_SERVICE_SID;
 
-  const body = new URLSearchParams({
+  if (!sid || !authToken || (!from && !messagingServiceSid)) {
+    return { sent: false };
+  }
+
+  const params = new URLSearchParams({
     To: phone,
-    From: from,
     Body: `Your GovFlow Ai verification code is ${otp}. Valid for 5 minutes.`,
   });
+  if (messagingServiceSid) {
+    params.set('MessagingServiceSid', messagingServiceSid);
+  } else if (from) {
+    params.set('From', from);
+  }
 
   const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
     method: 'POST',
@@ -38,9 +52,89 @@ async function trySendTwilioSms(phone: string, otp: string): Promise<boolean> {
       Authorization: `Basic ${Buffer.from(`${sid}:${authToken}`).toString('base64')}`,
       'Content-Type': 'application/x-www-form-urlencoded',
     },
-    body: body.toString(),
+    body: params.toString(),
   });
-  return res.ok;
+
+  if (res.ok) {
+    return { sent: true, provider: 'twilio' };
+  }
+
+  const errBody = (await res.json().catch(() => null)) as { message?: string } | null;
+  return {
+    sent: false,
+    failureReason: errBody?.message || `Twilio returned HTTP ${res.status}`,
+  };
+}
+
+async function trySendFast2Sms(phone: string, otp: string): Promise<SmsSendResult> {
+  const apiKey = process.env.FAST2SMS_API_KEY;
+  if (!apiKey) return { sent: false };
+
+  // Fast2SMS expects 10-digit Indian mobile numbers without +91
+  const indianDigits = phone.startsWith('+91') ? phone.slice(3) : phone.replace(/^\+/, '');
+  if (!/^\d{10}$/.test(indianDigits)) {
+    return { sent: false, failureReason: 'Fast2SMS supports 10-digit Indian (+91) numbers.' };
+  }
+
+  const res = await fetch('https://www.fast2sms.com/dev/bulkV2', {
+    method: 'POST',
+    headers: {
+      authorization: apiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      route: 'otp',
+      variables_values: otp,
+      numbers: indianDigits,
+    }),
+  });
+
+  if (res.ok) {
+    const data = (await res.json().catch(() => null)) as { return?: boolean; message?: string[] | string } | null;
+    if (data?.return) {
+      return { sent: true, provider: 'fast2sms' };
+    }
+    return {
+      sent: false,
+      failureReason: Array.isArray(data?.message) ? data.message.join(', ') : data?.message || 'Fast2SMS failed',
+    };
+  }
+  return { sent: false, failureReason: `Fast2SMS returned HTTP ${res.status}` };
+}
+
+async function trySendMsg91(phone: string, otp: string): Promise<SmsSendResult> {
+  const authKey = process.env.MSG91_AUTH_KEY;
+  const templateId = process.env.MSG91_TEMPLATE_ID;
+  if (!authKey || !templateId) return { sent: false };
+
+  const mobile = phone.replace(/^\+/, '');
+  const res = await fetch(
+    `https://control.msg91.com/api/v5/otp?template_id=${encodeURIComponent(templateId)}&mobile=${encodeURIComponent(mobile)}&otp=${encodeURIComponent(otp)}`,
+    {
+      method: 'POST',
+      headers: { authkey: authKey, 'Content-Type': 'application/json' },
+    }
+  );
+  if (res.ok) {
+    return { sent: true, provider: 'msg91' };
+  }
+  return { sent: false, failureReason: `MSG91 returned HTTP ${res.status}` };
+}
+
+async function sendRealSms(phone: string, otp: string): Promise<SmsSendResult> {
+  const attempts = [trySendTwilioSms, trySendFast2Sms, trySendMsg91];
+  let lastFailure: string | undefined;
+
+  for (const fn of attempts) {
+    const result = await fn(phone, otp).catch((err) => ({
+      sent: false,
+      failureReason: err instanceof Error ? err.message : 'SMS gateway request failed',
+    }));
+    if (result.sent) return result;
+    if (result.failureReason) lastFailure = result.failureReason;
+  }
+
+  return { sent: false, failureReason: lastFailure };
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -62,11 +156,25 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const role = payload.role === 'officer' ? 'officer' : 'citizen';
-    const fullName =
-      payload.fullName?.trim() || `Citizen ${phone.slice(-4)}`;
+    const fullName = payload.fullName?.trim() || `Citizen ${phone.slice(-4)}`;
 
     if (payload.action === 'send') {
       const otp = String(crypto.randomInt(100000, 999999));
+
+      const smsResult = await sendRealSms(phone, otp);
+      if (!smsResult.sent) {
+        return Response.json(
+          {
+            ok: false,
+            needsSmsProvider: true,
+            error: smsResult.failureReason
+              ? `SMS could not be sent to ${phone}: ${smsResult.failureReason}`
+              : `No active SMS gateway is configured on the server yet. Add TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN + TWILIO_FROM_NUMBER (or FAST2SMS_API_KEY / MSG91_AUTH_KEY + MSG91_TEMPLATE_ID) in Vercel Environment Variables to deliver OTPs directly via SMS.`,
+          },
+          { status: 503 }
+        );
+      }
+
       const otpHash = hashOtp(phone, otp);
       const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
 
@@ -91,20 +199,10 @@ export async function POST(request: Request): Promise<Response> {
         await client.end().catch(() => {});
       }
 
-      const smsDelivered = await trySendTwilioSms(phone, otp).catch(() => false);
-      if (smsDelivered) {
-        return Response.json({
-          ok: true,
-          mode: 'sms',
-          message: `6-digit SMS OTP sent to ${phone}.`,
-        });
-      }
-
       return Response.json({
         ok: true,
-        mode: 'sandbox',
-        demoOtp: otp,
-        message: `OTP generated and saved for ${phone}. (SMS gateway is in sandbox mode — use code ${otp} below.)`,
+        provider: smsResult.provider,
+        message: `6-digit verification code sent via SMS to ${phone}.`,
       });
     }
 
@@ -138,7 +236,7 @@ export async function POST(request: Request): Promise<Response> {
 
         if (!storedRow) {
           return Response.json(
-            { ok: false, error: 'No active OTP found for this number. Request a new OTP.' },
+            { ok: false, error: 'No active OTP found for this number. Request a new SMS OTP.' },
             { status: 400 }
           );
         }
@@ -146,14 +244,14 @@ export async function POST(request: Request): Promise<Response> {
         if (new Date(storedRow.expires_at).getTime() < Date.now()) {
           await client.query('delete from public.phone_otp_codes where phone = $1', [phone]);
           return Response.json(
-            { ok: false, error: 'OTP expired. Please request a new code.' },
+            { ok: false, error: 'OTP expired. Please request a new SMS code.' },
             { status: 400 }
           );
         }
 
         if (storedRow.attempts >= 5) {
           return Response.json(
-            { ok: false, error: 'Too many invalid attempts. Request a new OTP.' },
+            { ok: false, error: 'Too many invalid attempts. Request a new SMS code.' },
             { status: 429 }
           );
         }

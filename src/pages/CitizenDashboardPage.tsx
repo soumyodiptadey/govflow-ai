@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
   Bell,
   Bot,
+  Camera,
   CheckCircle2,
   ClipboardCheck,
   Clock,
@@ -23,8 +24,28 @@ import type { GovernmentService } from '../types/civic';
 import { maskIdentifier } from '../utils/verificationEngine';
 
 export function CitizenDashboardPage() {
-  const { citizen, applications, services, notifications } = useCivic();
+  const { citizen, applications, services, notifications, updateProfileAvatar } = useCivic();
   const [selectedService, setSelectedService] = useState<GovernmentService | null>(null);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarMsg, setAvatarMsg] = useState<string | null>(null);
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleAvatarSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAvatarBusy(true);
+    setAvatarMsg(null);
+    try {
+      await updateProfileAvatar(file);
+      setAvatarMsg('Profile picture updated.');
+      setTimeout(() => setAvatarMsg(null), 3000);
+    } catch (err) {
+      setAvatarMsg(err instanceof Error ? err.message : 'Unable to update photo.');
+    } finally {
+      setAvatarBusy(false);
+      e.target.value = '';
+    }
+  };
 
   const citizenApps = useMemo(
     () => applications.filter((a) => a.citizenId === citizen.id),
@@ -92,12 +113,31 @@ export function CitizenDashboardPage() {
       {/* Welcome & Profile Summary Banner */}
       <section className="civic-card p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-center gap-4">
-          <img
-            src={citizen.avatarUrl}
-            alt={citizen.fullName}
-            referrerPolicy="no-referrer"
-            className="w-14 h-14 rounded-2xl object-cover shrink-0 bg-[#E6EBED] dark:bg-[#384447]"
-          />
+          <div className="relative shrink-0">
+            <img
+              src={citizen.avatarUrl}
+              alt={citizen.fullName}
+              referrerPolicy="no-referrer"
+              className="w-16 h-16 rounded-2xl object-cover bg-[#E6EBED] dark:bg-[#384447]"
+            />
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={(e) => void handleAvatarSelect(e)}
+              className="hidden"
+            />
+            <button
+              type="button"
+              disabled={avatarBusy}
+              onClick={() => avatarInputRef.current?.click()}
+              aria-label="Change profile picture"
+              title="Change profile picture"
+              className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full btn-teal flex items-center justify-center shadow-sm disabled:opacity-60"
+            >
+              <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
           <div>
             <h1 className="font-display text-2xl font-bold tracking-tight text-[#263238] dark:text-[#F3F7F7]">
               Welcome back, {citizen.fullName.split(' ')[0]}
@@ -111,6 +151,11 @@ export function CitizenDashboardPage() {
                 {citizen.consents.filter((c) => c.granted).length} departmental consents active
               </span>
             </div>
+            {avatarMsg && (
+              <p className="mt-1 text-xs font-medium text-[#158479] dark:text-[#58D6C7]">
+                {avatarMsg}
+              </p>
+            )}
           </div>
         </div>
 

@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
+  Camera,
   Database,
   ExternalLink,
   Eye,
@@ -49,6 +50,8 @@ export function IdentityVerificationPage() {
     toggleMfa,
     revokeSession,
     logAuditEvent,
+    updateProfileAvatar,
+    resetProfileAvatar,
   } = useCivic();
 
   const [revealId, setRevealId] = useState(false);
@@ -57,6 +60,26 @@ export function IdentityVerificationPage() {
   const [docIssuer, setDocIssuer] = useState('');
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [portalCategory, setPortalCategory] = useState<IndianGovPortal['category'] | 'All'>('All');
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarStatus, setAvatarStatus] = useState<string | null>(null);
+  const avatarFileRef = useRef<HTMLInputElement | null>(null);
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAvatarBusy(true);
+    setAvatarStatus(null);
+    try {
+      await updateProfileAvatar(file);
+      setAvatarStatus('Profile picture saved to your account.');
+      setTimeout(() => setAvatarStatus(null), 3500);
+    } catch (err) {
+      setAvatarStatus(err instanceof Error ? err.message : 'Unable to upload profile picture.');
+    } finally {
+      setAvatarBusy(false);
+      e.target.value = '';
+    }
+  };
 
   const filteredPortals =
     portalCategory === 'All'
@@ -174,12 +197,31 @@ export function IdentityVerificationPage() {
         <section className="lg:col-span-7 civic-card p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E6EBED] dark:border-[#384447]">
             <div className="flex items-center gap-4">
-              <img
-                src={citizen.avatarUrl}
-                alt={citizen.fullName}
-                referrerPolicy="no-referrer"
-                className="w-14 h-14 rounded-2xl object-cover bg-[#E6EBED] dark:bg-[#384447]"
-              />
+              <div className="relative shrink-0">
+                <img
+                  src={citizen.avatarUrl}
+                  alt={citizen.fullName}
+                  referrerPolicy="no-referrer"
+                  className="w-16 h-16 rounded-2xl object-cover bg-[#E6EBED] dark:bg-[#384447]"
+                />
+                <input
+                  ref={avatarFileRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={(e) => void handleAvatarUpload(e)}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  disabled={avatarBusy}
+                  onClick={() => avatarFileRef.current?.click()}
+                  aria-label="Change profile picture"
+                  title="Change profile picture"
+                  className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full btn-teal flex items-center justify-center shadow-sm disabled:opacity-60"
+                >
+                  <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
               <div>
                 <h2 className="font-display text-lg font-bold text-[#263238] dark:text-[#F3F7F7]">
                   {citizen.fullName}
@@ -190,6 +232,29 @@ export function IdentityVerificationPage() {
                     · Verified {citizen.lastVerifiedAt}
                   </span>
                 </div>
+                <div className="mt-1.5 flex items-center gap-3 text-xs">
+                  <button
+                    type="button"
+                    disabled={avatarBusy}
+                    onClick={() => avatarFileRef.current?.click()}
+                    className="font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
+                  >
+                    {avatarBusy ? 'Saving photo…' : 'Change Photo'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={avatarBusy}
+                    onClick={() => void resetProfileAvatar()}
+                    className="text-[#5C6B73] dark:text-[#A3B1B6] hover:underline"
+                  >
+                    Reset Default
+                  </button>
+                </div>
+                {avatarStatus && (
+                  <p className="mt-1 text-xs font-medium text-[#158479] dark:text-[#58D6C7]">
+                    {avatarStatus}
+                  </p>
+                )}
               </div>
             </div>
 

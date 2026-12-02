@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  Camera,
   CheckCircle2,
   Loader2,
   Lock,
@@ -12,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCivic } from '../context/CivicContext';
+import { ASSET_PATHS } from '../data/mockData';
 import { supabase } from '../lib/supabase';
 import type { UserRole } from '../types/civic';
 
@@ -40,7 +42,7 @@ const COUNTRY_CODES = [
 ];
 
 export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps) {
-  const { login, supabaseReady } = useCivic();
+  const { login, supabaseReady, updateProfileAvatar } = useCivic();
   const navigate = useNavigate();
 
   const [selectedRole, setSelectedRole] = useState<UserRole>('citizen');
@@ -53,9 +55,12 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
   const [countryCode, setCountryCode] = useState('+91');
   const [phoneDigits, setPhoneDigits] = useState('');
 
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string>(ASSET_PATHS.citizenAvatar);
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
+
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
-  const [sandboxOtp, setSandboxOtp] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
@@ -67,7 +72,6 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
     setInfoMessage(null);
     setOtpSent(false);
     setOtpCode('');
-    setSandboxOtp(null);
 
     if (SUPABASE_URL && SUPABASE_ANON_KEY) {
       fetch(`${SUPABASE_URL}/auth/v1/settings`, {
@@ -81,9 +85,37 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
     }
   }, [open, mode, channel, emailSubMode]);
 
+  useEffect(() => {
+    return () => {
+      if (avatarPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(avatarPreview);
+      }
+    };
+  }, [avatarPreview]);
+
   if (!open) return null;
 
   const destinationRoute = selectedRole === 'officer' ? '/officer' : '/dashboard';
+
+  const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setError('Please select a valid image file (JPG, PNG, or WebP).');
+      return;
+    }
+    if (avatarPreview.startsWith('blob:')) {
+      URL.revokeObjectURL(avatarPreview);
+    }
+    setAvatarFile(file);
+    setAvatarPreview(URL.createObjectURL(file));
+    setError(null);
+  };
+
+  const applyPendingAvatarIfSelected = async () => {
+    if (!avatarFile) return;
+    await updateProfileAvatar(avatarFile).catch(() => {});
+  };
 
   const handleGoogleLogin = async () => {
     setError(null);
@@ -108,7 +140,6 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
         }
       }
 
-      // Direct Vercel server-side Google OAuth flow (uses GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET)
       window.location.assign(`/api/auth/google-start?role=${encodeURIComponent(selectedRole)}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to start Google sign-in.');
@@ -167,6 +198,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
           if (verifyError) {
             setError(verifyError.message);
           } else if (data.session) {
+            await applyPendingAvatarIfSelected();
             onClose();
             navigate(destinationRoute);
           }
@@ -197,6 +229,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
         if (signUpError) {
           setError(signUpError.message);
         } else if (data.session) {
+          await applyPendingAvatarIfSelected();
           onClose();
           navigate(destinationRoute);
         } else {
@@ -259,24 +292,21 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
         });
         const data = (await res.json()) as {
           ok?: boolean;
-          mode?: 'sms' | 'sandbox';
-          demoOtp?: string;
           message?: string;
           error?: string;
         };
 
         if (!res.ok || !data.ok) {
-          setError(data.error || 'Could not send verification OTP.');
+          setError(data.error || 'Could not send verification SMS OTP.');
           return;
         }
 
         setOtpSent(true);
-        setSandboxOtp(data.mode === 'sandbox' ? (data.demoOtp ?? null) : null);
-        setInfoMessage(data.message || `6-digit OTP sent to ${fullPhone}.`);
+        setInfoMessage(data.message || `6-digit SMS OTP sent to ${fullPhone}.`);
       } else {
         const cleanOtp = otpCode.trim();
         if (!/^\d{6}$/.test(cleanOtp)) {
-          setError('Enter the 6-digit OTP code.');
+          setError('Enter the 6-digit SMS OTP code.');
           return;
         }
 
@@ -294,7 +324,6 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
         const data = (await res.json()) as {
           ok?: boolean;
           tokenHash?: string;
-          type?: 'magiclink';
           error?: string;
         };
 
@@ -313,6 +342,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
           return;
         }
 
+        await applyPendingAvatarIfSelected();
         onClose();
         navigate(destinationRoute);
       }
@@ -386,6 +416,42 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
             <span>Officer Console</span>
           </button>
         </div>
+
+        {/* Optional Profile Picture Picker on Registration */}
+        {mode === 'register' && (
+          <div className="mt-4 p-3 rounded-xl bg-[#F5F7F8] dark:bg-[#202729] border border-[#E6EBED] dark:border-[#384447] flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <img
+                src={avatarPreview}
+                alt="Profile preview"
+                className="w-11 h-11 rounded-full object-cover shrink-0 bg-[#E6EBED] dark:bg-[#384447]"
+              />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#263238] dark:text-[#F3F7F7]">
+                  Profile Picture
+                </p>
+                <p className="text-[11px] text-[#5C6B73] dark:text-[#A3B1B6] truncate">
+                  {avatarFile ? avatarFile.name : 'Optional — you can also change it later'}
+                </p>
+              </div>
+            </div>
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={handleAvatarFileChange}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => avatarInputRef.current?.click()}
+              className="btn-soft-teal px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{avatarFile ? 'Change' : 'Choose Photo'}</span>
+            </button>
+          </div>
+        )}
 
         {/* Google OAuth Button */}
         <div className="mt-4">
@@ -647,14 +713,13 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
                     htmlFor="auth-phone-otp"
                     className="block text-xs font-semibold text-[#263238] dark:text-[#DCE4E6]"
                   >
-                    6-Digit OTP Code
+                    6-Digit SMS OTP
                   </label>
                   <button
                     type="button"
                     onClick={() => {
                       setOtpSent(false);
                       setOtpCode('');
-                      setSandboxOtp(null);
                       setInfoMessage(null);
                     }}
                     className="text-[11px] font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
@@ -676,25 +741,9 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
             )}
 
             {infoMessage && (
-              <div className="p-3 rounded-xl bg-[#ECFDF3] dark:bg-[#16803C]/15 border border-[#C6F0D6] dark:border-[#236B3D] text-xs text-[#16803C] dark:text-[#5CD68D] space-y-1.5">
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>{infoMessage}</span>
-                </div>
-                {sandboxOtp && (
-                  <div className="pl-6 flex items-center justify-between gap-2">
-                    <span className="font-mono font-bold tracking-widest text-sm text-[#263238] dark:text-[#F3F7F7]">
-                      OTP: {sandboxOtp}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setOtpCode(sandboxOtp)}
-                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#202729] border border-[#C6F0D6] dark:border-[#236B3D] text-[11px] font-semibold"
-                    >
-                      Auto-fill
-                    </button>
-                  </div>
-                )}
+              <div className="p-3 rounded-xl bg-[#ECFDF3] dark:bg-[#16803C]/15 border border-[#C6F0D6] dark:border-[#236B3D] text-xs text-[#16803C] dark:text-[#5CD68D] flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{infoMessage}</span>
               </div>
             )}
 
@@ -710,7 +759,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
               className="w-full btn-teal py-2.5 px-4 rounded-xl text-sm font-semibold whitespace-nowrap inline-flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-              <span>{otpSent ? 'Verify OTP & Sign In' : 'Send OTP Code'}</span>
+              <span>{otpSent ? 'Verify SMS OTP & Sign In' : 'Send SMS OTP'}</span>
             </button>
           </form>
         )}

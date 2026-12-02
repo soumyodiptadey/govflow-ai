@@ -12,16 +12,19 @@ import {
   OFFICER_PROFILE,
 } from '../data/mockData';
 import {
+  clearUserAvatar,
   fetchUserApplications,
   fetchUserLoginHistory,
   fetchUserVaultDocuments,
   insertUserVaultDocument,
   maskPhoneNumber,
   syncUserProfileOnLogin,
+  uploadUserAvatar,
   upsertUserApplication,
   type DbLoginEvent,
 } from '../lib/civicDatabase';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { resizeImageToAvatar } from '../utils/avatarHelper';
 import type {
   ApplicationFormData,
   ApplicationRecord,
@@ -83,6 +86,8 @@ interface CivicContextValue {
   login: (role: UserRole, email?: string) => void;
   logout: () => Promise<void>;
   switchRole: (role: UserRole) => void;
+  updateProfileAvatar: (file: File) => Promise<string>;
+  resetProfileAvatar: () => Promise<void>;
   citizen: CitizenProfile;
   officer: typeof OFFICER_PROFILE;
   services: GovernmentService[];
@@ -219,6 +224,7 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
     }));
 
     const syncKey = `${user.id}:${eventType ?? 'init'}`;
+    let dbAvatarUrl: string | null = null;
     if (lastSyncedSessionRef.current !== syncKey && eventType !== 'TOKEN_REFRESHED') {
       lastSyncedSessionRef.current = syncKey;
       const method =
@@ -227,7 +233,14 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
           : provider === 'phone' || (phoneValue && !displayEmail)
             ? 'phone_otp'
             : 'email';
-      await syncUserProfileOnLogin(user, method, userRole).catch(() => {});
+      const synced = await syncUserProfileOnLogin(user, method, userRole).catch(() => null);
+      dbAvatarUrl = synced?.avatar_url ?? null;
+    }
+
+    const resolvedAvatar = dbAvatarUrl || avatarUrl;
+    if (resolvedAvatar) {
+      setAuthUser((prev) => (prev ? { ...prev, avatarUrl: resolvedAvatar } : prev));
+      setCitizen((prev) => ({ ...prev, avatarUrl: resolvedAvatar }));
     }
 
     const [history, dbApps, dbDocs] = await Promise.all([
@@ -325,6 +338,29 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
   const switchRole = (nextRole: UserRole) => {
     setRole(nextRole);
     setIsAuthenticated(true);
+  };
+
+  const updateProfileAvatar = async (file: File): Promise<string> => {
+    const { blob, dataUrl } = await resizeImageToAvatar(file, 256);
+    let finalUrl = dataUrl;
+
+    if (authUser) {
+      finalUrl = await uploadUserAvatar(authUser.id, blob, dataUrl);
+      setAuthUser((prev) => (prev ? { ...prev, avatarUrl: finalUrl } : prev));
+    }
+
+    setCitizen((prev) => ({ ...prev, avatarUrl: finalUrl }));
+    logAuditEvent('Updated Account Profile Picture', 'Unified Identity Vault');
+    return finalUrl;
+  };
+
+  const resetProfileAvatar = async (): Promise<void> => {
+    if (authUser) {
+      await clearUserAvatar(authUser.id).catch(() => {});
+      setAuthUser((prev) => (prev ? { ...prev, avatarUrl: null } : prev));
+    }
+    setCitizen((prev) => ({ ...prev, avatarUrl: ASSET_PATHS.citizenAvatar }));
+    logAuditEvent('Reset Profile Picture to Default', 'Unified Identity Vault');
   };
 
   const submitApplication = (input: SubmitApplicationInput): ApplicationRecord => {
@@ -804,6 +840,8 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
         login,
         logout,
         switchRole,
+        updateProfileAvatar,
+        resetProfileAvatar,
         citizen,
         officer: OFFICER_PROFILE,
         services: GOVERNMENT_SERVICES,
