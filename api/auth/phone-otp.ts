@@ -1,3 +1,4 @@
+import { createClient } from '@supabase/supabase-js';
 import crypto from 'node:crypto';
 import {
   createPgClient,
@@ -23,7 +24,55 @@ function normalizePhone(raw: string): string | null {
 interface SmsSendResult {
   sent: boolean;
   provider?: string;
+  mode?: 'server_otp' | 'twilio_verify' | 'supabase_sms';
   failureReason?: string;
+}
+
+async function trySendTwilioVerify(phone: string): Promise<SmsSendResult> {
+  const sid = process.env.TWILIO_ACCOUNT_SID;
+  const authToken = process.env.TWILIO_AUTH_TOKEN;
+  const verifySid = process.env.TWILIO_VERIFY_SERVICE_SID;
+  if (!sid || !authToken || !verifySid) return { sent: false };
+
+  const params = new URLSearchParams({ To: phone, Channel: 'sms' });
+  const res = await fetch(`https://verify.twilio.com/v2/Services/${verifySid}/Verifications`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${sid}:${authToken}`).toString('base64')}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: params.toString(),
+  });
+
+  if (res.ok) {
+    return { sent: true, provider: 'twilio_verify', mode: 'twilio_verify' };
+  }
+  const errBody = (await res.json().catch(() => null)) as { message?: string } | null;
+  return {
+    sent: false,
+    failureReason: errBody?.message || `Twilio Verify returned HTTP ${res.status}`,
+  };
+}
+
+async function checkTwilioVerifyCode(phone: string, code: string): Promise<boolean> {
+  const sid = process.env.TWILIO_ACCOUNT_SID;
+  const authToken = process.env.TWILIO_AUTH_TOKEN;
+  const verifySid = process.env.TWILIO_VERIFY_SERVICE_SID;
+  if (!sid || !authToken || !verifySid) return false;
+
+  const params = new URLSearchParams({ To: phone, Code: code });
+  const res = await fetch(`https://verify.twilio.com/v2/Services/${verifySid}/VerificationCheck`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${sid}:${authToken}`).toString('base64')}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: params.toString(),
+  });
+
+  if (!res.ok) return false;
+  const data = (await res.json().catch(() => null)) as { status?: string } | null;
+  return data?.status === 'approved';
 }
 
 async function trySendTwilioSms(phone: string, otp: string): Promise<SmsSendResult> {
@@ -56,7 +105,7 @@ async function trySendTwilioSms(phone: string, otp: string): Promise<SmsSendResu
   });
 
   if (res.ok) {
-    return { sent: true, provider: 'twilio' };
+    return { sent: true, provider: 'twilio', mode: 'server_otp' };
   }
 
   const errBody = (await res.json().catch(() => null)) as { message?: string } | null;
@@ -70,7 +119,6 @@ async function trySendFast2Sms(phone: string, otp: string): Promise<SmsSendResul
   const apiKey = process.env.FAST2SMS_API_KEY;
   if (!apiKey) return { sent: false };
 
-  // Fast2SMS expects 10-digit Indian mobile numbers without +91
   const indianDigits = phone.startsWith('+91') ? phone.slice(3) : phone.replace(/^\+/, '');
   if (!/^\d{10}$/.test(indianDigits)) {
     return { sent: false, failureReason: 'Fast2SMS supports 10-digit Indian (+91) numbers.' };
@@ -90,13 +138,18 @@ async function trySendFast2Sms(phone: string, otp: string): Promise<SmsSendResul
   });
 
   if (res.ok) {
-    const data = (await res.json().catch(() => null)) as { return?: boolean; message?: string[] | string } | null;
+    const data = (await res.json().catch(() => null)) as {
+      return?: boolean;
+      message?: string[] | string;
+    } | null;
     if (data?.return) {
-      return { sent: true, provider: 'fast2sms' };
+      return { sent: true, provider: 'fast2sms', mode: 'server_otp' };
     }
     return {
       sent: false,
-      failureReason: Array.isArray(data?.message) ? data.message.join(', ') : data?.message || 'Fast2SMS failed',
+      failureReason: Array.isArray(data?.message)
+        ? data.message.join(', ')
+        : data?.message || 'Fast2SMS failed',
     };
   }
   return { sent: false, failureReason: `Fast2SMS returned HTTP ${res.status}` };
@@ -116,25 +169,52 @@ async function trySendMsg91(phone: string, otp: string): Promise<SmsSendResult> 
     }
   );
   if (res.ok) {
-    return { sent: true, provider: 'msg91' };
+    return { sent: true, provider: 'msg91', mode: 'server_otp' };
   }
   return { sent: false, failureReason: `MSG91 returned HTTP ${res.status}` };
 }
 
-async function sendRealSms(phone: string, otp: string): Promise<SmsSendResult> {
-  const attempts = [trySendTwilioSms, trySendFast2Sms, trySendMsg91];
-  let lastFailure: string | undefined;
+async function trySupabasePhoneOtp(
+  phone: string,
+  fullName: string,
+  role: 'citizen' | 'officer'
+): Promise<SmsSendResult> {
+  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const anonKey =
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.VITE_SUPABASE_ANON_KEY ||
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !anonKey) return { sent: false };
 
-  for (const fn of attempts) {
-    const result = await fn(phone, otp).catch((err) => ({
-      sent: false,
-      failureReason: err instanceof Error ? err.message : 'SMS gateway request failed',
-    }));
-    if (result.sent) return result;
-    if (result.failureReason) lastFailure = result.failureReason;
+  const pub = createClient(url, anonKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+
+  const { error } = await pub.auth.signInWithOtp({
+    phone,
+    options: { data: { full_name: fullName, role } },
+  });
+
+  if (!error) {
+    return { sent: true, provider: 'supabase', mode: 'supabase_sms' };
   }
 
-  return { sent: false, failureReason: lastFailure };
+  const msg = error.message;
+  if (msg.includes('572006')) {
+    return {
+      sent: false,
+      failureReason:
+        'Twilio Trial blocked the custom SMS body (Error 572006). In Supabase Auth → Providers → Phone, switch SMS Provider from "Twilio" to "Twilio Verify" (using a Twilio Verify Service SID) or upgrade your Twilio account.',
+    };
+  }
+  if (msg.includes('572002')) {
+    return {
+      sent: false,
+      failureReason:
+        'Twilio Trial error 572002: Add this recipient phone number under Twilio Console → Verified Caller IDs, or switch to Twilio Verify / upgrade Twilio.',
+    };
+  }
+  return { sent: false, failureReason: msg };
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -143,6 +223,7 @@ export async function POST(request: Request): Promise<Response> {
       action?: 'send' | 'verify';
       phone?: string;
       otp?: string;
+      mode?: 'server_otp' | 'twilio_verify' | 'supabase_sms';
       fullName?: string;
       role?: 'citizen' | 'officer';
     };
@@ -161,47 +242,72 @@ export async function POST(request: Request): Promise<Response> {
     if (payload.action === 'send') {
       const otp = String(crypto.randomInt(100000, 999999));
 
-      const smsResult = await sendRealSms(phone, otp);
-      if (!smsResult.sent) {
+      const providers: (() => Promise<SmsSendResult>)[] = [
+        () => trySendTwilioVerify(phone),
+        () => trySendTwilioSms(phone, otp),
+        () => trySendFast2Sms(phone, otp),
+        () => trySendMsg91(phone, otp),
+        () => trySupabasePhoneOtp(phone, fullName, role),
+      ];
+
+      let chosen: SmsSendResult | null = null;
+      let lastFailure: string | undefined;
+
+      for (const runProvider of providers) {
+        const result = await runProvider().catch((err) => ({
+          sent: false,
+          failureReason: err instanceof Error ? err.message : 'SMS gateway failed',
+        }));
+        if (result.sent) {
+          chosen = result;
+          break;
+        }
+        if (result.failureReason) lastFailure = result.failureReason;
+      }
+
+      if (!chosen) {
         return Response.json(
           {
             ok: false,
             needsSmsProvider: true,
-            error: smsResult.failureReason
-              ? `SMS could not be sent to ${phone}: ${smsResult.failureReason}`
-              : `No active SMS gateway is configured on the server yet. Add TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN + TWILIO_FROM_NUMBER (or FAST2SMS_API_KEY / MSG91_AUTH_KEY + MSG91_TEMPLATE_ID) in Vercel Environment Variables to deliver OTPs directly via SMS.`,
+            error:
+              lastFailure ||
+              'No active SMS provider is configured. Configure Twilio Verify in Supabase Phone Auth or add Fast2SMS / MSG91 / Twilio credentials in Vercel.',
           },
           { status: 503 }
         );
       }
 
-      const otpHash = hashOtp(phone, otp);
-      const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+      if (chosen.mode === 'server_otp') {
+        const otpHash = hashOtp(phone, otp);
+        const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
 
-      const client = createPgClient();
-      try {
-        await client.connect();
-        await client.query(
-          `
-          insert into public.phone_otp_codes (phone, otp_hash, full_name, role, attempts, expires_at)
-          values ($1, $2, $3, $4, 0, $5)
-          on conflict (phone) do update
-            set otp_hash = excluded.otp_hash,
-                full_name = excluded.full_name,
-                role = excluded.role,
-                attempts = 0,
-                expires_at = excluded.expires_at,
-                created_at = now()
-          `,
-          [phone, otpHash, fullName, role, expiresAt]
-        );
-      } finally {
-        await client.end().catch(() => {});
+        const client = createPgClient();
+        try {
+          await client.connect();
+          await client.query(
+            `
+            insert into public.phone_otp_codes (phone, otp_hash, full_name, role, attempts, expires_at)
+            values ($1, $2, $3, $4, 0, $5)
+            on conflict (phone) do update
+              set otp_hash = excluded.otp_hash,
+                  full_name = excluded.full_name,
+                  role = excluded.role,
+                  attempts = 0,
+                  expires_at = excluded.expires_at,
+                  created_at = now()
+            `,
+            [phone, otpHash, fullName, role, expiresAt]
+          );
+        } finally {
+          await client.end().catch(() => {});
+        }
       }
 
       return Response.json({
         ok: true,
-        provider: smsResult.provider,
+        mode: chosen.mode,
+        provider: chosen.provider,
         message: `6-digit verification code sent via SMS to ${phone}.`,
       });
     }
@@ -213,6 +319,31 @@ export async function POST(request: Request): Promise<Response> {
           { ok: false, error: 'Enter the 6-digit verification code.' },
           { status: 400 }
         );
+      }
+
+      if (payload.mode === 'twilio_verify') {
+        const approved = await checkTwilioVerifyCode(phone, otp);
+        if (!approved) {
+          return Response.json(
+            { ok: false, error: 'Invalid or expired 6-digit SMS code.' },
+            { status: 400 }
+          );
+        }
+
+        const digitsOnly = phone.replace(/\D/g, '');
+        const session = await mintSupabaseSessionForUser({
+          email: `phone_${digitsOnly}@phone.govflow.local`,
+          phone,
+          fullName,
+          role,
+          provider: 'phone',
+        });
+
+        return Response.json({
+          ok: true,
+          tokenHash: session.tokenHash,
+          type: 'magiclink',
+        });
       }
 
       interface OtpRow {

@@ -61,6 +61,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
 
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
+  const [phoneVerifyMode, setPhoneVerifyMode] = useState<'server_otp' | 'twilio_verify' | 'supabase_sms'>('server_otp');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
@@ -292,6 +293,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
         });
         const data = (await res.json()) as {
           ok?: boolean;
+          mode?: 'server_otp' | 'twilio_verify' | 'supabase_sms';
           message?: string;
           error?: string;
         };
@@ -301,6 +303,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
           return;
         }
 
+        setPhoneVerifyMode(data.mode ?? 'server_otp');
         setOtpSent(true);
         setInfoMessage(data.message || `6-digit SMS OTP sent to ${fullPhone}.`);
       } else {
@@ -310,11 +313,28 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
           return;
         }
 
+        if (phoneVerifyMode === 'supabase_sms') {
+          const { data: supaData, error: supaErr } = await supabase.auth.verifyOtp({
+            phone: fullPhone,
+            token: cleanOtp,
+            type: 'sms',
+          });
+          if (supaErr || !supaData.session) {
+            setError(supaErr?.message || 'Invalid or expired SMS OTP.');
+            return;
+          }
+          await applyPendingAvatarIfSelected();
+          onClose();
+          navigate(destinationRoute);
+          return;
+        }
+
         const res = await fetch('/api/auth/phone-otp', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             action: 'verify',
+            mode: phoneVerifyMode,
             phone: fullPhone,
             otp: cleanOtp,
             fullName: fullName.trim() || undefined,
