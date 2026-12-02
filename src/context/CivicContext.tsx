@@ -179,15 +179,19 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
 
     const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
     const appMeta = (user.app_metadata ?? {}) as Record<string, unknown>;
+    const rawEmail = user.email ?? null;
+    const displayEmail = rawEmail && rawEmail.endsWith('@phone.govflow.local') ? null : rawEmail;
+    const phoneValue = user.phone ?? (meta.phone as string | undefined) ?? null;
     const provider =
+      (meta.auth_provider as string | undefined) ||
       (appMeta.provider as string | undefined) ||
-      (user.phone && !user.email ? 'phone' : 'email');
+      (phoneValue && !displayEmail ? 'phone' : 'email');
 
     const fullName =
       (meta.full_name as string | undefined) ||
       (meta.name as string | undefined) ||
-      user.email?.split('@')[0] ||
-      (user.phone ? `Citizen ${user.phone.slice(-4)}` : INITIAL_CITIZEN_PROFILE.fullName);
+      displayEmail?.split('@')[0] ||
+      (phoneValue ? `Citizen ${phoneValue.slice(-4)}` : INITIAL_CITIZEN_PROFILE.fullName);
 
     const avatarUrl =
       (meta.avatar_url as string | undefined) ||
@@ -198,8 +202,8 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
 
     setAuthUser({
       id: user.id,
-      email: user.email ?? null,
-      phone: user.phone ?? null,
+      email: displayEmail,
+      phone: phoneValue,
       fullName,
       provider,
       avatarUrl,
@@ -209,8 +213,8 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
     setCitizen((prev) => ({
       ...prev,
       fullName,
-      email: user.email ?? prev.email,
-      phoneMasked: user.phone ? maskPhoneNumber(user.phone) : prev.phoneMasked,
+      email: displayEmail ?? prev.email,
+      phoneMasked: phoneValue ? maskPhoneNumber(phoneValue) : prev.phoneMasked,
       avatarUrl: avatarUrl || ASSET_PATHS.citizenAvatar,
     }));
 
@@ -220,7 +224,7 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
       const method =
         provider === 'google'
           ? 'google'
-          : user.phone && !user.email
+          : provider === 'phone' || (phoneValue && !displayEmail)
             ? 'phone_otp'
             : 'email';
       await syncUserProfileOnLogin(user, method, userRole).catch(() => {});

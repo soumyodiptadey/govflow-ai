@@ -40,15 +40,19 @@ export async function syncUserProfileOnLogin(
 
   const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
   const appMeta = (user.app_metadata ?? {}) as Record<string, unknown>;
+  const rawEmail = user.email ?? null;
+  const displayEmail = rawEmail && rawEmail.endsWith('@phone.govflow.local') ? null : rawEmail;
+  const phoneValue = user.phone ?? (meta.phone as string | undefined) ?? null;
   const provider =
+    (meta.auth_provider as string | undefined) ||
     (appMeta.provider as string | undefined) ||
     (loginMethod.includes('google') ? 'google' : loginMethod.includes('phone') ? 'phone' : 'email');
 
   const fullName =
     (meta.full_name as string | undefined) ||
     (meta.name as string | undefined) ||
-    user.email?.split('@')[0] ||
-    (user.phone ? `Citizen ${user.phone.slice(-4)}` : 'Verified Citizen');
+    displayEmail?.split('@')[0] ||
+    (phoneValue ? `Citizen ${phoneValue.slice(-4)}` : 'Verified Citizen');
 
   const role: UserRole =
     roleOverride ?? (meta.role === 'officer' ? 'officer' : 'citizen');
@@ -61,8 +65,8 @@ export async function syncUserProfileOnLogin(
   const profilePayload = {
     id: user.id,
     full_name: fullName,
-    email: user.email ?? null,
-    phone: user.phone ?? null,
+    email: displayEmail,
+    phone: phoneValue,
     role,
     auth_provider: provider,
     avatar_url: avatarUrl,
@@ -76,7 +80,7 @@ export async function syncUserProfileOnLogin(
     .select('*')
     .single();
 
-  const identifier = user.email ?? (user.phone ? maskPhoneNumber(user.phone) : user.id.slice(0, 8));
+  const identifier = displayEmail ?? (phoneValue ? maskPhoneNumber(phoneValue) : user.id.slice(0, 8));
 
   await supabase.from('login_events').insert({
     user_id: user.id,

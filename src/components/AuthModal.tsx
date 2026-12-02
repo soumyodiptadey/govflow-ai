@@ -1,14 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  AlertTriangle,
   CheckCircle2,
-  ExternalLink,
   Loader2,
   Lock,
   Mail,
   Phone,
-  RefreshCw,
   ShieldCheck,
   User,
   UserCheck,
@@ -23,17 +20,6 @@ const SUPABASE_ANON_KEY =
   (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ||
   (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)?.trim() ||
   '';
-const SUPABASE_PROJECT_REF = SUPABASE_URL.replace(/^https?:\/\//, '').split('.')[0] || '';
-const SUPABASE_PROVIDERS_URL = SUPABASE_PROJECT_REF
-  ? `https://supabase.com/dashboard/project/${SUPABASE_PROJECT_REF}/auth/providers`
-  : 'https://supabase.com/dashboard';
-const SUPABASE_CALLBACK_URL = SUPABASE_URL ? `${SUPABASE_URL}/auth/v1/callback` : '';
-
-interface AuthProviderSettings {
-  google: boolean;
-  phone: boolean;
-  email: boolean;
-}
 
 interface AuthModalProps {
   mode: 'login' | 'register';
@@ -69,42 +55,30 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
 
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
+  const [sandboxOtp, setSandboxOtp] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
-  const [providerNotice, setProviderNotice] = useState<'google' | 'phone' | null>(null);
-  const [providerSettings, setProviderSettings] = useState<AuthProviderSettings | null>(null);
-
-  const checkProviderSettings = async (): Promise<AuthProviderSettings | null> => {
-    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
-    try {
-      const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
-        headers: { apikey: SUPABASE_ANON_KEY },
-      });
-      if (!res.ok) return null;
-      const json = (await res.json()) as {
-        external?: { google?: boolean; phone?: boolean; email?: boolean };
-      };
-      const parsed: AuthProviderSettings = {
-        google: Boolean(json.external?.google),
-        phone: Boolean(json.external?.phone),
-        email: json.external?.email !== false,
-      };
-      setProviderSettings(parsed);
-      return parsed;
-    } catch {
-      return null;
-    }
-  };
+  const [supabaseGoogleEnabled, setSupabaseGoogleEnabled] = useState<boolean>(false);
 
   useEffect(() => {
     if (!open) return;
     setError(null);
     setInfoMessage(null);
-    setProviderNotice(null);
     setOtpSent(false);
     setOtpCode('');
-    void checkProviderSettings();
+    setSandboxOtp(null);
+
+    if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+      fetch(`${SUPABASE_URL}/auth/v1/settings`, {
+        headers: { apikey: SUPABASE_ANON_KEY },
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((json: { external?: { google?: boolean } } | null) => {
+          setSupabaseGoogleEnabled(Boolean(json?.external?.google));
+        })
+        .catch(() => {});
+    }
   }, [open, mode, channel, emailSubMode]);
 
   if (!open) return null;
@@ -114,44 +88,30 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
   const handleGoogleLogin = async () => {
     setError(null);
     setInfoMessage(null);
-    setProviderNotice(null);
-    if (!supabase) {
-      setError('Database auth is not configured in this environment.');
-      return;
-    }
     setLoading(true);
     try {
-      const latestSettings = await checkProviderSettings();
-      if (latestSettings && !latestSettings.google) {
-        setProviderNotice('google');
-        return;
+      if (supabase && supabaseGoogleEnabled) {
+        const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destinationRoute)}`,
+            skipBrowserRedirect: true,
+            queryParams: {
+              access_type: 'offline',
+              prompt: 'select_account',
+            },
+          },
+        });
+        if (!oauthError && data?.url) {
+          window.location.assign(data.url);
+          return;
+        }
       }
 
-      const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}${destinationRoute}`,
-          skipBrowserRedirect: true,
-          queryParams: {
-            access_type: 'offline',
-            prompt: 'select_account',
-          },
-        },
-      });
-      if (oauthError) {
-        if (oauthError.message.toLowerCase().includes('provider is not enabled')) {
-          setProviderNotice('google');
-        } else {
-          setError(oauthError.message);
-        }
-        return;
-      }
-      if (data?.url) {
-        window.location.assign(data.url);
-      }
+      // Direct Vercel server-side Google OAuth flow (uses GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET)
+      window.location.assign(`/api/auth/google-start?role=${encodeURIComponent(selectedRole)}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to start Google sign-in.');
-    } finally {
       setLoading(false);
     }
   };
@@ -179,7 +139,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
           const { error: otpError } = await supabase.auth.signInWithOtp({
             email: cleanEmail,
             options: {
-              emailRedirectTo: `${window.location.origin}${destinationRoute}`,
+              emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destinationRoute)}`,
               data: {
                 full_name: fullName.trim() || cleanEmail.split('@')[0],
                 role: selectedRole,
@@ -227,7 +187,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
           email: cleanEmail,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}${destinationRoute}`,
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destinationRoute)}`,
             data: {
               full_name: fullName.trim(),
               role: selectedRole,
@@ -287,52 +247,74 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
     setLoading(true);
     try {
       if (!otpSent) {
-        const latestSettings = await checkProviderSettings();
-        if (latestSettings && !latestSettings.phone) {
-          setProviderNotice('phone');
+        const res = await fetch('/api/auth/phone-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'send',
+            phone: fullPhone,
+            fullName: fullName.trim() || undefined,
+            role: selectedRole,
+          }),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          mode?: 'sms' | 'sandbox';
+          demoOtp?: string;
+          message?: string;
+          error?: string;
+        };
+
+        if (!res.ok || !data.ok) {
+          setError(data.error || 'Could not send verification OTP.');
           return;
         }
-        const { error: phoneError } = await supabase.auth.signInWithOtp({
-          phone: fullPhone,
-          options: {
-            data: {
-              full_name: fullName.trim() || `Citizen ${cleanedDigits.slice(-4)}`,
-              role: selectedRole,
-            },
-          },
-        });
-        if (phoneError) {
-          if (
-            phoneError.message.toLowerCase().includes('phone') ||
-            phoneError.message.toLowerCase().includes('provider') ||
-            phoneError.message.toLowerCase().includes('sms')
-          ) {
-            setError(
-              `${phoneError.message}. Enable Phone Auth & SMS provider (e.g. Twilio / MSG91) in Supabase Authentication → Providers → Phone.`
-            );
-          } else {
-            setError(phoneError.message);
-          }
-        } else {
-          setOtpSent(true);
-          setInfoMessage(`6-digit SMS OTP sent to ${fullPhone}.`);
-        }
+
+        setOtpSent(true);
+        setSandboxOtp(data.mode === 'sandbox' ? (data.demoOtp ?? null) : null);
+        setInfoMessage(data.message || `6-digit OTP sent to ${fullPhone}.`);
       } else {
-        if (otpCode.trim().length < 6) {
-          setError('Enter the 6-digit OTP sent via SMS.');
+        const cleanOtp = otpCode.trim();
+        if (!/^\d{6}$/.test(cleanOtp)) {
+          setError('Enter the 6-digit OTP code.');
           return;
         }
-        const { data, error: verifyError } = await supabase.auth.verifyOtp({
-          phone: fullPhone,
-          token: otpCode.trim(),
-          type: 'sms',
+
+        const res = await fetch('/api/auth/phone-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'verify',
+            phone: fullPhone,
+            otp: cleanOtp,
+            fullName: fullName.trim() || undefined,
+            role: selectedRole,
+          }),
         });
-        if (verifyError) {
-          setError(verifyError.message);
-        } else if (data.session) {
-          onClose();
-          navigate(destinationRoute);
+        const data = (await res.json()) as {
+          ok?: boolean;
+          tokenHash?: string;
+          type?: 'magiclink';
+          error?: string;
+        };
+
+        if (!res.ok || !data.ok || !data.tokenHash) {
+          setError(data.error || 'OTP verification failed.');
+          return;
         }
+
+        const { data: sessionData, error: verifyErr } = await supabase.auth.verifyOtp({
+          token_hash: data.tokenHash,
+          type: 'magiclink',
+        });
+
+        if (verifyErr || !sessionData.session) {
+          setError(verifyErr?.message || 'Unable to establish authenticated session.');
+          return;
+        }
+
+        onClose();
+        navigate(destinationRoute);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Phone authentication failed.');
@@ -434,85 +416,6 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
             <span>Continue with Google</span>
           </button>
         </div>
-
-        {providerNotice === 'google' && (
-          <div className="mt-3 p-3.5 rounded-xl bg-[#FFFBEB] dark:bg-[#B45309]/15 border border-[#FDE68A] dark:border-[#92400E] text-xs space-y-2">
-            <div className="flex items-start gap-2 text-[#92400E] dark:text-[#FCD34D]">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <p className="font-semibold">Google OAuth needs your Client ID &amp; Secret in Supabase</p>
-                <p className="mt-0.5 leading-relaxed opacity-90">
-                  Enable <strong>Google</strong> in Supabase Auth Providers and paste your Google
-                  Cloud OAuth credentials using callback URI:
-                </p>
-                {SUPABASE_CALLBACK_URL && (
-                  <code className="mt-1 block px-2 py-1 rounded bg-white/80 dark:bg-[#202729] font-mono text-[11px] break-all text-[#263238] dark:text-[#F3F7F7]">
-                    {SUPABASE_CALLBACK_URL}
-                  </code>
-                )}
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 pl-6">
-              <a
-                href={SUPABASE_PROVIDERS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-teal px-3 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1"
-              >
-                <span>Open Supabase Providers</span>
-                <ExternalLink className="w-3 h-3" aria-hidden="true" />
-              </a>
-              <button
-                type="button"
-                onClick={() => void handleGoogleLogin()}
-                className="btn-soft-teal px-3 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1"
-              >
-                <RefreshCw className="w-3 h-3" aria-hidden="true" />
-                <span>Re-check &amp; Retry</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {providerNotice === 'phone' && (
-          <div className="mt-3 p-3.5 rounded-xl bg-[#FFFBEB] dark:bg-[#B45309]/15 border border-[#FDE68A] dark:border-[#92400E] text-xs space-y-2">
-            <div className="flex items-start gap-2 text-[#92400E] dark:text-[#FCD34D]">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <p className="font-semibold">Phone SMS OTP needs an SMS provider in Supabase</p>
-                <p className="mt-0.5 leading-relaxed opacity-90">
-                  Enable <strong>Phone</strong> in Supabase Auth Providers with Twilio / MSG91 to
-                  deliver SMS OTPs (or use Email / Email OTP right now).
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 pl-6">
-              <a
-                href={SUPABASE_PROVIDERS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-teal px-3 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1"
-              >
-                <span>Open Supabase Phone Settings</span>
-                <ExternalLink className="w-3 h-3" aria-hidden="true" />
-              </a>
-              <button
-                type="button"
-                onClick={() => void checkProviderSettings()}
-                className="btn-soft-teal px-3 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1"
-              >
-                <RefreshCw className="w-3 h-3" aria-hidden="true" />
-                <span>Re-check Status</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {providerSettings && providerSettings.google && (
-          <p className="mt-2 text-[11px] text-[#16803C] dark:text-[#5CD68D] text-center">
-            Google OAuth is active and ready.
-          </p>
-        )}
 
         <div className="my-4 flex items-center gap-3 text-[11px] text-[#78858B] dark:text-[#8E9CA2]">
           <span className="h-px flex-1 bg-[#E6EBED] dark:bg-[#384447]" />
@@ -685,24 +588,23 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
           </form>
         ) : (
           <form onSubmit={handlePhoneSubmit} className="space-y-3.5" noValidate>
-            {mode === 'register' && (
-              <div>
-                <label
-                  htmlFor="auth-phone-fullname"
-                  className="block text-xs font-semibold text-[#263238] dark:text-[#DCE4E6] mb-1.5"
-                >
-                  Full Legal Name
-                </label>
-                <input
-                  id="auth-phone-fullname"
-                  type="text"
-                  placeholder="e.g., Priya Nair"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-[#202729] border border-[#E6EBED] dark:border-[#384447] text-[#263238] dark:text-[#F3F7F7]"
-                />
-              </div>
-            )}
+            <div>
+              <label
+                htmlFor="auth-phone-fullname"
+                className="block text-xs font-semibold text-[#263238] dark:text-[#DCE4E6] mb-1.5"
+              >
+                Full Legal Name {mode === 'login' ? '(Optional)' : ''}
+              </label>
+              <input
+                id="auth-phone-fullname"
+                type="text"
+                placeholder="e.g., Priya Nair"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                disabled={otpSent}
+                className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-[#202729] border border-[#E6EBED] dark:border-[#384447] text-[#263238] dark:text-[#F3F7F7] disabled:opacity-70"
+              />
+            </div>
 
             <div>
               <label
@@ -715,8 +617,9 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
                 <select
                   aria-label="Country dialing code"
                   value={countryCode}
+                  disabled={otpSent}
                   onChange={(e) => setCountryCode(e.target.value)}
-                  className="px-2.5 py-2.5 rounded-xl text-xs font-semibold bg-white dark:bg-[#202729] border border-[#E6EBED] dark:border-[#384447] text-[#263238] dark:text-[#F3F7F7]"
+                  className="px-2.5 py-2.5 rounded-xl text-xs font-semibold bg-white dark:bg-[#202729] border border-[#E6EBED] dark:border-[#384447] text-[#263238] dark:text-[#F3F7F7] disabled:opacity-70"
                 >
                   {COUNTRY_CODES.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -730,24 +633,40 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
                   inputMode="tel"
                   placeholder="9876543210"
                   value={phoneDigits}
+                  disabled={otpSent}
                   onChange={(e) => setPhoneDigits(e.target.value)}
-                  className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl text-sm font-mono bg-white dark:bg-[#202729] border border-[#E6EBED] dark:border-[#384447] text-[#263238] dark:text-[#F3F7F7]"
+                  className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl text-sm font-mono bg-white dark:bg-[#202729] border border-[#E6EBED] dark:border-[#384447] text-[#263238] dark:text-[#F3F7F7] disabled:opacity-70"
                 />
               </div>
             </div>
 
             {otpSent && (
               <div>
-                <label
-                  htmlFor="auth-phone-otp"
-                  className="block text-xs font-semibold text-[#263238] dark:text-[#DCE4E6] mb-1.5"
-                >
-                  6-Digit SMS OTP
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label
+                    htmlFor="auth-phone-otp"
+                    className="block text-xs font-semibold text-[#263238] dark:text-[#DCE4E6]"
+                  >
+                    6-Digit OTP Code
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOtpSent(false);
+                      setOtpCode('');
+                      setSandboxOtp(null);
+                      setInfoMessage(null);
+                    }}
+                    className="text-[11px] font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
+                  >
+                    Change number
+                  </button>
+                </div>
                 <input
                   id="auth-phone-otp"
                   type="text"
                   inputMode="numeric"
+                  maxLength={6}
                   placeholder="123456"
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value)}
@@ -757,9 +676,25 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
             )}
 
             {infoMessage && (
-              <div className="p-3 rounded-xl bg-[#ECFDF3] dark:bg-[#16803C]/15 border border-[#C6F0D6] dark:border-[#236B3D] text-xs text-[#16803C] dark:text-[#5CD68D] flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{infoMessage}</span>
+              <div className="p-3 rounded-xl bg-[#ECFDF3] dark:bg-[#16803C]/15 border border-[#C6F0D6] dark:border-[#236B3D] text-xs text-[#16803C] dark:text-[#5CD68D] space-y-1.5">
+                <div className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{infoMessage}</span>
+                </div>
+                {sandboxOtp && (
+                  <div className="pl-6 flex items-center justify-between gap-2">
+                    <span className="font-mono font-bold tracking-widest text-sm text-[#263238] dark:text-[#F3F7F7]">
+                      OTP: {sandboxOtp}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setOtpCode(sandboxOtp)}
+                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#202729] border border-[#C6F0D6] dark:border-[#236B3D] text-[11px] font-semibold"
+                    >
+                      Auto-fill
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 
@@ -775,7 +710,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
               className="w-full btn-teal py-2.5 px-4 rounded-xl text-sm font-semibold whitespace-nowrap inline-flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-              <span>{otpSent ? 'Verify OTP & Sign In' : 'Send SMS OTP'}</span>
+              <span>{otpSent ? 'Verify OTP & Sign In' : 'Send OTP Code'}</span>
             </button>
           </form>
         )}

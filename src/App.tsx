@@ -32,6 +32,9 @@ const OfficerDashboardPage = lazy(() =>
 const ServicesMarketplacePage = lazy(() =>
   import('./pages/ServicesMarketplacePage').then((m) => ({ default: m.ServicesMarketplacePage }))
 );
+const AuthCallbackPage = lazy(() =>
+  import('./pages/AuthCallbackPage').then((m) => ({ default: m.AuthCallbackPage }))
+);
 
 function RouteLoadingFallback() {
   return (
@@ -56,6 +59,14 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route
+              path="/auth/callback"
+              element={
+                <Suspense fallback={<RouteLoadingFallback />}>
+                  <AuthCallbackPage />
+                </Suspense>
+              }
+            />
             <Route
               path="/dashboard"
               element={

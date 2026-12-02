@@ -14,8 +14,9 @@ if (!connectionString) {
   process.exit(1);
 }
 
-const sqlPath = path.join(cwd, 'supabase', 'migrations', '001_init.sql');
-const sql = fs.readFileSync(sqlPath, 'utf8');
+const migrationsDir = path.join(cwd, 'supabase', 'migrations');
+const sqlFiles = fs.readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort();
+const sql = sqlFiles.map((f) => fs.readFileSync(path.join(migrationsDir, f), 'utf8')).join('\n\n');
 
 const parsedUrl = new URL(connectionString);
 parsedUrl.searchParams.delete('sslmode');
@@ -32,7 +33,7 @@ try {
     select table_name
     from information_schema.tables
     where table_schema = 'public'
-      and table_name in ('user_profiles', 'login_events', 'user_applications', 'user_vault_documents')
+      and table_name in ('user_profiles', 'login_events', 'user_applications', 'user_vault_documents', 'phone_otp_codes')
     order by table_name;
   `);
   console.log('Migration applied. Verified tables:', res.rows.map((r) => r.table_name));
