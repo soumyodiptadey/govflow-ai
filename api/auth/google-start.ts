@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { getRequestOrigin, signStatePayload } from '../_supabaseAdmin';
+import { getRequestOrigin, signStatePayload } from '../_supabaseAdmin.js';
 
 export async function GET(request: Request): Promise<Response> {
   const clientId = process.env.GOOGLE_CLIENT_ID;

@@ -3,7 +3,7 @@ import {
   createPgClient,
   getServerSigningSecret,
   mintSupabaseSessionForUser,
-} from '../_supabaseAdmin';
+} from '../_supabaseAdmin.js';
 
 function hashOtp(phone: string, otp: string): string {
   return crypto

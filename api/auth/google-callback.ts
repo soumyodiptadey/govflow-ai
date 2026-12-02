@@ -2,7 +2,7 @@ import {
   getRequestOrigin,
   mintSupabaseSessionForUser,
   verifyStatePayload,
-} from '../_supabaseAdmin';
+} from '../_supabaseAdmin.js';
 
 export async function GET(request: Request): Promise<Response> {
   const origin = getRequestOrigin(request);
