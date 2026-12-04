@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!api/|robots\\.txt|sitemap\\.xml).*)",
+      "source": "/((?!api/|robots\\.txt|sitemap\\.xml|GovFlow-Ai-Pitch-Deck\\.pdf).*)",
       "destination": "/index.html"
     }
   ],
