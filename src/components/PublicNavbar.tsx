@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { Menu, Shield, X } from 'lucide-react';
 import { useCivic } from '../context/CivicContext';
 import { ThemeSwitcher } from './ThemeSwitcher';
@@ -31,48 +31,30 @@ export function PublicNavbar({ onOpenAuth }: PublicNavbarProps) {
           aria-label="Primary navigation"
           className="hidden lg:flex items-center gap-5 text-sm font-medium text-[#5C6B73] dark:text-[#A3B1B6]"
         >
-          <a
-            href="#home"
-            className="hover:text-[#263238] dark:hover:text-[#F3F7F7] whitespace-nowrap shrink-0"
-          >
-            Home
-          </a>
-          <Link
-            to="/services"
-            className="hover:text-[#263238] dark:hover:text-[#F3F7F7] whitespace-nowrap shrink-0"
-          >
-            Services
-          </Link>
-          <a
-            href="#how-it-works"
-            className="hover:text-[#263238] dark:hover:text-[#F3F7F7] whitespace-nowrap shrink-0"
-          >
-            How It Works
-          </a>
-          <a
-            href="#departments"
-            className="hover:text-[#263238] dark:hover:text-[#F3F7F7] whitespace-nowrap shrink-0"
-          >
-            Departments
-          </a>
-          <a
-            href="#about"
-            className="hover:text-[#263238] dark:hover:text-[#F3F7F7] whitespace-nowrap shrink-0"
-          >
-            About Us
-          </a>
-          <a
-            href="#support"
-            className="hover:text-[#263238] dark:hover:text-[#F3F7F7] whitespace-nowrap shrink-0"
-          >
-            Support
-          </a>
-          <a
-            href="#contact"
-            className="hover:text-[#263238] dark:hover:text-[#F3F7F7] whitespace-nowrap shrink-0"
-          >
-            Contact
-          </a>
+          {[
+            { to: '/', label: 'Home', end: true },
+            { to: '/services', label: 'Services' },
+            { to: '/how-it-works', label: 'How It Works' },
+            { to: '/civic-departments', label: 'Departments' },
+            { to: '/about', label: 'About Us' },
+            { to: '/support', label: 'Support' },
+            { to: '/contact', label: 'Contact' },
+          ].map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) =>
+                `whitespace-nowrap shrink-0 transition-colors ${
+                  isActive
+                    ? 'text-[#0F6D63] dark:text-[#58D6C7] font-semibold'
+                    : 'hover:text-[#263238] dark:hover:text-[#F3F7F7]'
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
         </nav>
 
         {/* Zone 3: Theme + Login/Register controls */}
@@ -133,55 +115,31 @@ export function PublicNavbar({ onOpenAuth }: PublicNavbarProps) {
       {mobileOpen && (
         <div className="md:hidden border-t border-[#E6EBED] dark:border-[#384447] bg-white dark:bg-[#252E30] px-4 py-4 space-y-3">
           <nav className="flex flex-col gap-1 text-sm font-medium">
-            <a
-              href="#home"
-              onClick={() => setMobileOpen(false)}
-              className="px-3 py-2.5 rounded-xl text-[#263238] dark:text-[#F3F7F7] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436]"
-            >
-              Home
-            </a>
-            <Link
-              to="/services"
-              onClick={() => setMobileOpen(false)}
-              className="px-3 py-2.5 rounded-xl text-[#263238] dark:text-[#F3F7F7] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436]"
-            >
-              Services
-            </Link>
-            <a
-              href="#how-it-works"
-              onClick={() => setMobileOpen(false)}
-              className="px-3 py-2.5 rounded-xl text-[#263238] dark:text-[#F3F7F7] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436]"
-            >
-              How It Works
-            </a>
-            <a
-              href="#departments"
-              onClick={() => setMobileOpen(false)}
-              className="px-3 py-2.5 rounded-xl text-[#263238] dark:text-[#F3F7F7] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436]"
-            >
-              Departments
-            </a>
-            <a
-              href="#about"
-              onClick={() => setMobileOpen(false)}
-              className="px-3 py-2.5 rounded-xl text-[#263238] dark:text-[#F3F7F7] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436]"
-            >
-              About Us
-            </a>
-            <a
-              href="#support"
-              onClick={() => setMobileOpen(false)}
-              className="px-3 py-2.5 rounded-xl text-[#263238] dark:text-[#F3F7F7] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436]"
-            >
-              Support
-            </a>
-            <a
-              href="#contact"
-              onClick={() => setMobileOpen(false)}
-              className="px-3 py-2.5 rounded-xl text-[#263238] dark:text-[#F3F7F7] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436]"
-            >
-              Contact Us
-            </a>
+            {[
+              { to: '/', label: 'Home', end: true },
+              { to: '/services', label: 'Services' },
+              { to: '/how-it-works', label: 'How It Works' },
+              { to: '/civic-departments', label: 'Departments' },
+              { to: '/about', label: 'About Us' },
+              { to: '/support', label: 'Support' },
+              { to: '/contact', label: 'Contact Us' },
+            ].map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                onClick={() => setMobileOpen(false)}
+                className={({ isActive }) =>
+                  `px-3 py-2.5 rounded-xl ${
+                    isActive
+                      ? 'bg-[#E6F7F5] dark:bg-[#20B8A9]/18 text-[#0F6D63] dark:text-[#58D6C7] font-semibold'
+                      : 'text-[#263238] dark:text-[#F3F7F7] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436]'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
           </nav>
           <div className="pt-2 border-t border-[#E6EBED] dark:border-[#384447] grid grid-cols-2 gap-2.5">
             {isAuthenticated && authUser ? (

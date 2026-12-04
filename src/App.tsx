@@ -35,6 +35,21 @@ const ServicesMarketplacePage = lazy(() =>
 const AuthCallbackPage = lazy(() =>
   import('./pages/AuthCallbackPage').then((m) => ({ default: m.AuthCallbackPage }))
 );
+const HowItWorksPage = lazy(() =>
+  import('./pages/HowItWorksPage').then((m) => ({ default: m.HowItWorksPage }))
+);
+const PublicDepartmentsPage = lazy(() =>
+  import('./pages/PublicDepartmentsPage').then((m) => ({ default: m.PublicDepartmentsPage }))
+);
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const SupportPage = lazy(() =>
+  import('./pages/SupportPage').then((m) => ({ default: m.SupportPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
 
 const SITE_ORIGIN = 'https://govflow-ai-gilt.vercel.app';
 
@@ -49,6 +64,36 @@ const ROUTE_META: Array<{
     title: 'GovFlow Ai — AI-Powered Government Services Platform',
     description:
       'One Identity. Every Service. Faster Government. Unified AI-powered platform for digital government permits, certificates, licences, and citizen services in India.',
+  },
+  {
+    match: (p) => p === '/how-it-works',
+    title: 'How It Works & Privacy Oversight | GovFlow Ai',
+    description:
+      'Understand the 3-step AI pre-validation workflow, reusable Identity Vault, and human officer oversight behind GovFlow Ai.',
+  },
+  {
+    match: (p) => p === '/civic-departments',
+    title: 'Connected Government Departments | GovFlow Ai',
+    description:
+      'View connected ministries, service processing SLAs, automated eligibility checks, and departmental consent policies.',
+  },
+  {
+    match: (p) => p === '/about',
+    title: 'About Soumyadipta Dey | GovFlow Ai',
+    description:
+      'Meet Soumyadipta Dey, developer journey, interests, skills, and verified technologies powering GovFlow Ai.',
+  },
+  {
+    match: (p) => p === '/support',
+    title: 'Citizen Support & WAPA Assistant | GovFlow Ai',
+    description:
+      'Get instant help from WAPA Support Assistant on applications, INR fees, login/OTP, or raise a support ticket.',
+  },
+  {
+    match: (p) => p === '/contact',
+    title: 'Contact Us | GovFlow Ai',
+    description:
+      'Reach out to Soumyadipta Dey directly via Email, GitHub, or LinkedIn.',
   },
   {
     match: (p) => p === '/services',
@@ -173,6 +218,46 @@ export default function App() {
           <RouteMetadata />
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route
+              path="/how-it-works"
+              element={
+                <Suspense fallback={<RouteLoadingFallback />}>
+                  <HowItWorksPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/civic-departments"
+              element={
+                <Suspense fallback={<RouteLoadingFallback />}>
+                  <PublicDepartmentsPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/about"
+              element={
+                <Suspense fallback={<RouteLoadingFallback />}>
+                  <AboutPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/support"
+              element={
+                <Suspense fallback={<RouteLoadingFallback />}>
+                  <SupportPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/contact"
+              element={
+                <Suspense fallback={<RouteLoadingFallback />}>
+                  <ContactPage />
+                </Suspense>
+              }
+            />
             <Route
               path="/auth/callback"
               element={
