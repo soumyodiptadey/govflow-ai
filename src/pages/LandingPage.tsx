@@ -2,17 +2,23 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
+  ArrowUpRight,
   Bot,
   Building2,
+  Check,
   CheckCircle2,
   Clock,
   Code2,
+  Copy,
   Cpu,
+  Github,
   Headphones,
   Heart,
   Layers,
   LifeBuoy,
+  Linkedin,
   Lock,
+  Mail,
   MessageSquare,
   Search,
   Server,
@@ -93,6 +99,17 @@ export function LandingPage() {
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [vaultImgFailed, setVaultImgFailed] = useState(false);
   const [wapaPrompt, setWapaPrompt] = useState<{ id: number; text: string } | null>(null);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard?.writeText('soumyodiptadey20@gmail.com');
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2200);
+    } catch {
+      setCopiedEmail(false);
+    }
+  };
 
   const triggerWapaQuestion = (text: string) => {
     setWapaPrompt({ id: Date.now(), text });
@@ -737,6 +754,144 @@ export function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* Contact Us Section */}
+      <section
+        id="contact"
+        aria-labelledby="contact-heading"
+        className="border-t border-[#E6EBED] dark:border-[#384447] bg-[#F5F7F8] dark:bg-[#202729] py-16 lg:py-24"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="max-w-2xl space-y-3">
+            <p className="text-xs font-semibold tracking-wide text-[#0F6D63] dark:text-[#58D6C7]">
+              Contact Us · Connect Directly
+            </p>
+            <h2
+              id="contact-heading"
+              className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#263238] dark:text-[#F3F7F7]"
+            >
+              Get in Touch with Soumyadipta Dey
+            </h2>
+            <p className="text-sm sm:text-base leading-relaxed text-[#5C6B73] dark:text-[#A3B1B6]">
+              Have feedback on GovFlow Ai, questions about the codebase, or collaboration inquiries? Reach out directly
+              via email, explore the source code on GitHub, or connect on LinkedIn.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {/* Email Card */}
+            <div className="civic-card p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="w-11 h-11 rounded-2xl bg-[#E6F7F5] dark:bg-[#20B8A9]/15 text-[#0F6D63] dark:text-[#58D6C7] flex items-center justify-center">
+                  <Mail className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-bold text-[#263238] dark:text-[#F3F7F7]">
+                    Email
+                  </h3>
+                  <p className="mt-1 text-sm font-mono text-[#5C6B73] dark:text-[#A3B1B6] break-all">
+                    soumyodiptadey20@gmail.com
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <a
+                  href="mailto:soumyodiptadey20@gmail.com"
+                  className="btn-teal px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+                >
+                  <span>Send Email</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyEmail()}
+                  className="btn-soft-teal px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+                >
+                  {copiedEmail ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* GitHub Card */}
+            <div className="civic-card p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="w-11 h-11 rounded-2xl bg-[#E6F7F5] dark:bg-[#20B8A9]/15 text-[#0F6D63] dark:text-[#58D6C7] flex items-center justify-center">
+                  <Github className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-bold text-[#263238] dark:text-[#F3F7F7]">
+                    GitHub
+                  </h3>
+                  <p className="mt-1 text-sm font-mono text-[#5C6B73] dark:text-[#A3B1B6] break-all">
+                    github.com/soumyodiptadey
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <a
+                  href="https://github.com/soumyodiptadey"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-teal px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+                >
+                  <span>GitHub Profile</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://github.com/soumyodiptadey/govflow-ai"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-soft-teal px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+                >
+                  <span>View Repo</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            {/* LinkedIn Card */}
+            <div className="civic-card p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="w-11 h-11 rounded-2xl bg-[#E6F7F5] dark:bg-[#20B8A9]/15 text-[#0F6D63] dark:text-[#58D6C7] flex items-center justify-center">
+                  <Linkedin className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-bold text-[#263238] dark:text-[#F3F7F7]">
+                    LinkedIn
+                  </h3>
+                  <p className="mt-1 text-sm font-mono text-[#5C6B73] dark:text-[#A3B1B6] break-all">
+                    linkedin.com/in/soumyadipta-dey-023a5b2a9
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <a
+                  href="https://www.linkedin.com/in/soumyadipta-dey-023a5b2a9"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-teal px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+                >
+                  <span>Connect on LinkedIn</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
       </main>
 
       {/* Quiet Footer */}
@@ -767,6 +922,9 @@ export function LandingPage() {
             </a>
             <a href="#support" className="hover:text-[#263238] dark:hover:text-[#F3F7F7]">
               Support
+            </a>
+            <a href="#contact" className="hover:text-[#263238] dark:hover:text-[#F3F7F7]">
+              Contact Us
             </a>
           </div>
         </div>
