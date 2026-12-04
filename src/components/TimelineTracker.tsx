@@ -15,7 +15,7 @@ export function TimelineTracker({ stages, compact = false }: TimelineTrackerProp
         const nodeClasses = {
           completed: 'bg-[#20B8A9] text-white border-[#20B8A9]',
           current:
-            'bg-[#E6F7F5] dark:bg-[#20B8A9]/20 text-[#158479] dark:text-[#58D6C7] border-[#20B8A9]',
+            'bg-[#E6F7F5] dark:bg-[#20B8A9]/20 text-[#0F6D63] dark:text-[#58D6C7] border-[#20B8A9]',
           attention:
             'bg-[#FFFBEB] dark:bg-[#B45309]/20 text-[#B45309] dark:text-[#F5B95B] border-[#D97706]',
           pending:

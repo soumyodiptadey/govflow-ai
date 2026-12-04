@@ -48,12 +48,13 @@ export function LandingPage() {
         onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
       />
 
+      <main>
       {/* Hero Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 lg:pt-16 lg:pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           {/* Left Column */}
           <div className="lg:col-span-7 flex flex-col justify-center space-y-6">
-            <p className="text-xs font-semibold tracking-wide text-[#158479] dark:text-[#58D6C7]">
+            <p className="text-xs font-semibold tracking-wide text-[#0F6D63] dark:text-[#58D6C7]">
               Unified Digital Public Infrastructure · Privacy-First AI
             </p>
 
@@ -110,7 +111,7 @@ export function LandingPage() {
                   key={term}
                   type="button"
                   onClick={() => navigate(`/services?q=${encodeURIComponent(term)}`)}
-                  className="font-medium text-[#158479] dark:text-[#58D6C7] hover:underline whitespace-nowrap"
+                  className="font-medium text-[#0F6D63] dark:text-[#58D6C7] hover:underline whitespace-nowrap"
                 >
                   {term}
                 </button>
@@ -174,6 +175,8 @@ export function LandingPage() {
                     src={ASSET_PATHS.heroIllustration}
                     alt="Connected digital government services layered architecture with translucent civic modules and mint-teal links"
                     referrerPolicy="no-referrer"
+                    decoding="async"
+                    fetchPriority="high"
                     onError={() => setHeroImgFailed(true)}
                     className="w-full h-full object-cover"
                   />
@@ -240,7 +243,7 @@ export function LandingPage() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold text-[#158479] dark:text-[#58D6C7]">
+            <p className="text-xs font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
               How GovFlow Ai Works
             </p>
             <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#263238] dark:text-[#F3F7F7]">
@@ -277,7 +280,7 @@ export function LandingPage() {
                 className="p-7 rounded-[20px] bg-[#F5F7F8] dark:bg-[#2B3436] border border-[#E6EBED] dark:border-[#384447] flex flex-col justify-between gap-6"
               >
                 <div>
-                  <p className="text-xs font-mono font-semibold text-[#158479] dark:text-[#58D6C7]">
+                  <p className="text-xs font-mono font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
                     {item.step}
                   </p>
                   <h3 className="mt-2 font-display text-lg font-bold text-[#263238] dark:text-[#F3F7F7]">
@@ -289,7 +292,7 @@ export function LandingPage() {
                 </div>
                 <Link
                   to={item.to}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline whitespace-nowrap"
                 >
                   <span>{item.linkLabel}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -304,7 +307,7 @@ export function LandingPage() {
       <section id="departments" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold text-[#158479] dark:text-[#58D6C7]">
+            <p className="text-xs font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
               Interoperable Departments
             </p>
             <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#263238] dark:text-[#F3F7F7]">
@@ -313,7 +316,7 @@ export function LandingPage() {
           </div>
           <Link
             to="/departments"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline whitespace-nowrap"
           >
             <span>Open Department Management</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -325,7 +328,7 @@ export function LandingPage() {
             <div key={dept.id} className="civic-card p-6 flex flex-col justify-between gap-4">
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#E6F7F5] dark:bg-[#20B8A9]/15 text-[#158479] dark:text-[#58D6C7] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-[#E6F7F5] dark:bg-[#20B8A9]/15 text-[#0F6D63] dark:text-[#58D6C7] flex items-center justify-center">
                     <Building2 className="w-5 h-5" aria-hidden="true" />
                   </div>
                   <span className="text-xs font-mono tabular-nums text-[#5C6B73] dark:text-[#A3B1B6]">
@@ -343,7 +346,7 @@ export function LandingPage() {
                 <span>{dept.interdeptSharingMode}</span>
                 <Link
                   to="/services"
-                  className="font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline whitespace-nowrap"
+                  className="font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline whitespace-nowrap"
                 >
                   Services
                 </Link>
@@ -366,6 +369,8 @@ export function LandingPage() {
                   src={ASSET_PATHS.identityVaultVisual}
                   alt="GovFlow Ai hardware-inspired frosted glass biometric identity security shield"
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   onError={() => setVaultImgFailed(true)}
                   className="w-full h-full object-cover"
                 />
@@ -378,7 +383,7 @@ export function LandingPage() {
           </div>
 
           <div className="lg:col-span-7 space-y-5">
-            <p className="text-xs font-semibold text-[#158479] dark:text-[#58D6C7]">
+            <p className="text-xs font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
               Security, Privacy & Human Oversight
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#263238] dark:text-[#F3F7F7]">
@@ -406,6 +411,7 @@ export function LandingPage() {
           </div>
         </div>
       </section>
+      </main>
 
       {/* Quiet Footer */}
       <footer className="border-t border-[#E6EBED] dark:border-[#384447] py-10">

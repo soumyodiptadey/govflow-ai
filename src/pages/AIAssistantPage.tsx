@@ -186,7 +186,9 @@ export function AIAssistantPage() {
       formData: {
         applicantFullName: citizen.fullName,
         declaredAddress: citizen.address,
-        annualIncome: guidedService.requiresIncomeLimit ? Number(guidedIncome) || 54000 : undefined,
+        annualIncome: guidedService.requiresIncomeLimit
+          ? Number(guidedIncome) || citizen.annualIncomeDeclared
+          : undefined,
         applicantAge: 32,
         residencyYears: citizen.residencyYears,
         purpose: guidedPurpose.trim(),
@@ -278,7 +280,7 @@ export function AIAssistantPage() {
 
                     {msg.eligibilityChecklist && msg.eligibilityChecklist.length > 0 && (
                       <div className="mt-3 pt-3 border-t border-[#E6EBED] dark:border-[#384447] space-y-1.5">
-                        <p className="text-xs font-semibold text-[#158479] dark:text-[#58D6C7]">
+                        <p className="text-xs font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
                           Eligibility Requirements
                         </p>
                         <ul className="space-y-1 text-xs text-[#5C6B73] dark:text-[#A3B1B6]">
@@ -294,7 +296,7 @@ export function AIAssistantPage() {
 
                     {msg.requiredDocuments && msg.requiredDocuments.length > 0 && (
                       <div className="mt-3 pt-3 border-t border-[#E6EBED] dark:border-[#384447] space-y-1.5">
-                        <p className="text-xs font-semibold text-[#158479] dark:text-[#58D6C7]">
+                        <p className="text-xs font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
                           Required Document Checklist
                         </p>
                         <ul className="space-y-1 text-xs text-[#5C6B73] dark:text-[#A3B1B6]">
@@ -331,7 +333,7 @@ export function AIAssistantPage() {
                         </button>
                         <Link
                           to="/services"
-                          className="text-xs font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
+                          className="text-xs font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline"
                         >
                           View in Catalogue
                         </Link>
@@ -381,7 +383,7 @@ export function AIAssistantPage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold text-[#158479] dark:text-[#58D6C7]">
+                    <p className="text-xs font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
                       Guided Application Filing
                     </p>
                     <h3 className="font-display text-base font-bold text-[#263238] dark:text-[#F3F7F7]">
@@ -494,7 +496,7 @@ export function AIAssistantPage() {
           {/* Input Bar */}
           <div className="p-4 border-t border-[#E6EBED] dark:border-[#384447] bg-white dark:bg-[#2B3436]">
             {voiceNote && (
-              <p className="mb-2 text-xs text-[#158479] dark:text-[#58D6C7]">{voiceNote}</p>
+              <p className="mb-2 text-xs text-[#0F6D63] dark:text-[#58D6C7]">{voiceNote}</p>
             )}
             <form onSubmit={handleSubmit} className="flex items-center gap-2.5">
               <button
@@ -554,7 +556,7 @@ export function AIAssistantPage() {
           </div>
 
           <div className="civic-card p-6 space-y-3">
-            <div className="flex items-center gap-2 text-[#158479] dark:text-[#58D6C7]">
+            <div className="flex items-center gap-2 text-[#0F6D63] dark:text-[#58D6C7]">
               <ShieldCheck className="w-4 h-4" aria-hidden="true" />
               <h2 className="font-display text-sm font-bold text-[#263238] dark:text-[#F3F7F7]">
                 Privacy & Human Oversight

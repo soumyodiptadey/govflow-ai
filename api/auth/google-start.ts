@@ -16,10 +16,11 @@ export async function GET(request: Request): Promise<Response> {
   const role = reqUrl.searchParams.get('role') === 'officer' ? 'officer' : 'citizen';
   const next = role === 'officer' ? '/officer' : '/dashboard';
 
+  const nonce = crypto.randomBytes(16).toString('hex');
   const state = signStatePayload({
     role,
     next,
-    nonce: crypto.randomBytes(12).toString('hex'),
+    nonce,
   });
 
   const redirectUri = `${origin}/api/auth/google-callback`;
@@ -33,5 +34,11 @@ export async function GET(request: Request): Promise<Response> {
     state,
   });
 
-  return Response.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`, 302);
+  const secureAttr = origin.startsWith('https://') ? '; Secure' : '';
+  const headers = new Headers({
+    Location: `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`,
+    'Set-Cookie': `govflow_oauth_nonce=${nonce}; Max-Age=600; Path=/api/auth; HttpOnly; SameSite=Lax${secureAttr}`,
+  });
+
+  return new Response(null, { status: 302, headers });
 }

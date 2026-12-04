@@ -119,7 +119,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   className={({ isActive }) =>
                     `flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap ${
                       isActive
-                        ? 'bg-[#E6F7F5] dark:bg-[#20B8A9]/18 text-[#158479] dark:text-[#6CE0D2] font-semibold'
+                        ? 'bg-[#E6F7F5] dark:bg-[#20B8A9]/18 text-[#0F6D63] dark:text-[#6CE0D2] font-semibold'
                         : 'text-[#5C6B73] dark:text-[#A3B1B6] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436] hover:text-[#263238] dark:hover:text-[#F3F7F7]'
                     }`
                   }
@@ -129,7 +129,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <span className="truncate">{label}</span>
                   </span>
                   {to === '/notifications' && unreadCount > 0 && (
-                    <span className="text-xs font-mono font-semibold tabular-nums text-[#158479] dark:text-[#58D6C7]">
+                    <span className="text-xs font-mono font-semibold tabular-nums text-[#0F6D63] dark:text-[#58D6C7]">
                       {unreadCount}
                     </span>
                   )}
@@ -150,7 +150,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   className={({ isActive }) =>
                     `flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap ${
                       isActive
-                        ? 'bg-[#E6F7F5] dark:bg-[#20B8A9]/18 text-[#158479] dark:text-[#6CE0D2] font-semibold'
+                        ? 'bg-[#E6F7F5] dark:bg-[#20B8A9]/18 text-[#0F6D63] dark:text-[#6CE0D2] font-semibold'
                         : 'text-[#5C6B73] dark:text-[#A3B1B6] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436] hover:text-[#263238] dark:hover:text-[#F3F7F7]'
                     }`
                   }
@@ -210,7 +210,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs text-[#5C6B73] dark:text-[#A3B1B6]">
-                <Link to="/" className="hover:text-[#263238] dark:hover:text-[#F3F7F7]">
+                <Link to="/" className="shrink-0 whitespace-nowrap hover:text-[#263238] dark:hover:text-[#F3F7F7]">
                   GovFlow Ai
                 </Link>
                 <span aria-hidden="true">/</span>
@@ -234,7 +234,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 aria-pressed={effectiveRole === 'citizen'}
                 className={`px-3 py-1.5 rounded-[10px] text-xs font-semibold whitespace-nowrap ${
                   effectiveRole === 'citizen'
-                    ? 'bg-white dark:bg-[#323D40] text-[#158479] dark:text-[#6CE0D2] shadow-xs'
+                    ? 'bg-white dark:bg-[#323D40] text-[#0F6D63] dark:text-[#6CE0D2] shadow-xs'
                     : 'text-[#5C6B73] dark:text-[#A3B1B6]'
                 }`}
               >
@@ -246,7 +246,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 aria-pressed={effectiveRole === 'officer'}
                 className={`px-3 py-1.5 rounded-[10px] text-xs font-semibold whitespace-nowrap ${
                   effectiveRole === 'officer'
-                    ? 'bg-white dark:bg-[#323D40] text-[#158479] dark:text-[#6CE0D2] shadow-xs'
+                    ? 'bg-white dark:bg-[#323D40] text-[#0F6D63] dark:text-[#6CE0D2] shadow-xs'
                     : 'text-[#5C6B73] dark:text-[#A3B1B6]'
                 }`}
               >
@@ -358,7 +358,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className={({ isActive }) =>
                       `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium ${
                         isActive
-                          ? 'bg-[#E6F7F5] dark:bg-[#20B8A9]/20 text-[#158479] dark:text-[#6CE0D2]'
+                          ? 'bg-[#E6F7F5] dark:bg-[#20B8A9]/20 text-[#0F6D63] dark:text-[#6CE0D2]'
                           : 'text-[#5C6B73] dark:text-[#A3B1B6]'
                       }`
                     }
@@ -380,7 +380,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className={({ isActive }) =>
                       `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium ${
                         isActive
-                          ? 'bg-[#E6F7F5] dark:bg-[#20B8A9]/20 text-[#158479] dark:text-[#6CE0D2]'
+                          ? 'bg-[#E6F7F5] dark:bg-[#20B8A9]/20 text-[#0F6D63] dark:text-[#6CE0D2]'
                           : 'text-[#5C6B73] dark:text-[#A3B1B6]'
                       }`
                     }
@@ -413,7 +413,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className={({ isActive }) =>
               `flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${
                 isActive
-                  ? 'text-[#158479] dark:text-[#58D6C7] font-semibold'
+                  ? 'text-[#0F6D63] dark:text-[#58D6C7] font-semibold'
                   : 'text-[#5C6B73] dark:text-[#A3B1B6]'
               }`
             }

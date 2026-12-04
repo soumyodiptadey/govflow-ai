@@ -127,7 +127,7 @@ export function ApplicationTrackingPage() {
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono font-semibold text-[#158479] dark:text-[#58D6C7]">
+                  <span className="text-xs font-mono font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
                     {app.id}
                   </span>
                   <ApplicationStatusText status={app.status} />
@@ -148,7 +148,7 @@ export function ApplicationTrackingPage() {
           <section className="lg:col-span-8 civic-card p-6 sm:p-7 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[#E6EBED] dark:border-[#384447]">
               <div>
-                <p className="text-xs font-mono font-semibold text-[#158479] dark:text-[#58D6C7]">
+                <p className="text-xs font-mono font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
                   {selectedApp.id}
                 </p>
                 <h2 className="mt-1 font-display text-xl font-bold text-[#263238] dark:text-[#F3F7F7]">
@@ -178,7 +178,7 @@ export function ApplicationTrackingPage() {
               </div>
               <div>
                 <dt className="text-[#5C6B73] dark:text-[#A3B1B6]">AI Completeness</dt>
-                <dd className="mt-0.5 font-mono font-semibold tabular-nums text-[#158479] dark:text-[#58D6C7]">
+                <dd className="mt-0.5 font-mono font-semibold tabular-nums text-[#0F6D63] dark:text-[#58D6C7]">
                   {selectedApp.aiReport.completenessScore}%
                 </dd>
               </div>
@@ -241,7 +241,7 @@ export function ApplicationTrackingPage() {
               </div>
               <Link
                 to="/verification"
-                className="font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline whitespace-nowrap shrink-0"
+                className="font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline whitespace-nowrap shrink-0"
               >
                 Inspect AI Dossier →
               </Link>

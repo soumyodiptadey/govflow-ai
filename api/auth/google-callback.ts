@@ -1,29 +1,58 @@
+import crypto from 'node:crypto';
 import {
   getRequestOrigin,
   mintSupabaseSessionForUser,
   verifyStatePayload,
 } from '../_supabaseAdmin.js';
 
+function readCookie(cookieHeader: string | null, name: string): string | null {
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(';')) {
+    const [k, ...rest] = part.trim().split('=');
+    if (k === name) {
+      return rest.join('=');
+    }
+  }
+  return null;
+}
+
 export async function GET(request: Request): Promise<Response> {
   const origin = getRequestOrigin(request);
   const reqUrl = new URL(request.url);
+  const secureAttr = origin.startsWith('https://') ? '; Secure' : '';
+  const clearNonceCookie = `govflow_oauth_nonce=; Max-Age=0; Path=/api/auth; HttpOnly; SameSite=Lax${secureAttr}`;
+
+  const redirectWithClear = (targetUrl: string): Response =>
+    new Response(null, {
+      status: 302,
+      headers: {
+        Location: targetUrl,
+        'Set-Cookie': clearNonceCookie,
+      },
+    });
 
   const oauthError = reqUrl.searchParams.get('error');
   if (oauthError) {
-    return Response.redirect(
-      `${origin}/auth/callback?error=${encodeURIComponent(oauthError)}`,
-      302
+    return redirectWithClear(
+      `${origin}/auth/callback?error=${encodeURIComponent(oauthError)}`
     );
   }
 
   const code = reqUrl.searchParams.get('code');
   const rawState = reqUrl.searchParams.get('state') ?? '';
   const state = verifyStatePayload(rawState);
+  const cookieNonce = readCookie(request.headers.get('cookie'), 'govflow_oauth_nonce') ?? '';
+  const stateNonce = state?.nonce ?? '';
+  const nonceBuf = Buffer.from(cookieNonce);
+  const stateBuf = Buffer.from(stateNonce);
+  const nonceValid =
+    cookieNonce.length > 0 &&
+    nonceBuf.length === stateBuf.length &&
+    crypto.timingSafeEqual(nonceBuf, stateBuf);
 
-  if (!code || !state) {
-    return Response.redirect(
-      `${origin}/auth/callback?error=${encodeURIComponent('Invalid or expired Google OAuth state.')}`,
-      302
+  if (!code || !state || !nonceValid) {
+    return redirectWithClear(
+      `${origin}/auth/callback?error=${encodeURIComponent('Invalid or expired Google OAuth state.')}`
     );
   }
 
@@ -65,11 +94,12 @@ export async function GET(request: Request): Promise<Response> {
     });
     const profile = (await userRes.json()) as {
       email?: string;
+      email_verified?: boolean;
       name?: string;
       picture?: string;
     };
 
-    if (!userRes.ok || !profile.email) {
+    if (!userRes.ok || !profile.email || profile.email_verified === false) {
       throw new Error('Could not read verified email from Google profile.');
     }
 
@@ -89,12 +119,11 @@ export async function GET(request: Request): Promise<Response> {
     callbackUrl.searchParams.set('type', 'magiclink');
     callbackUrl.searchParams.set('next', next);
 
-    return Response.redirect(callbackUrl.toString(), 302);
+    return redirectWithClear(callbackUrl.toString());
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Google sign-in failed.';
-    return Response.redirect(
-      `${origin}/auth/callback?error=${encodeURIComponent(message)}`,
-      302
+    return redirectWithClear(
+      `${origin}/auth/callback?error=${encodeURIComponent(message)}`
     );
   }
 }

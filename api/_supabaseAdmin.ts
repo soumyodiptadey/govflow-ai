@@ -36,16 +36,24 @@ export function getRequestOrigin(request: Request): string {
 }
 
 export function getServerSigningSecret(): string {
-  return (
+  const secret =
     process.env.SUPABASE_JWT_SECRET ||
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.GOOGLE_CLIENT_SECRET ||
-    'govflow-dev-secret'
-  );
+    process.env.GOOGLE_CLIENT_SECRET;
+  if (!secret) {
+    throw new Error('Missing server signing secret environment variable.');
+  }
+  return secret;
 }
 
+const STATE_TTL_MS = 10 * 60 * 1000;
+
 export function signStatePayload(payload: Record<string, string>): string {
-  const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const enriched = {
+    ...payload,
+    exp: String(Date.now() + STATE_TTL_MS),
+  };
+  const encoded = Buffer.from(JSON.stringify(enriched), 'utf8').toString('base64url');
   const sig = crypto
     .createHmac('sha256', getServerSigningSecret())
     .update(encoded)
@@ -57,17 +65,27 @@ export function verifyStatePayload(state: string): Record<string, string> | null
   const parts = state.split('.');
   if (parts.length !== 2) return null;
   const [encoded, sig] = parts;
-  const expected = crypto
-    .createHmac('sha256', getServerSigningSecret())
-    .update(encoded)
-    .digest('base64url');
+  let expected: string;
+  try {
+    expected = crypto
+      .createHmac('sha256', getServerSigningSecret())
+      .update(encoded)
+      .digest('base64url');
+  } catch {
+    return null;
+  }
   const sigBuf = Buffer.from(sig);
   const expBuf = Buffer.from(expected);
   if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
     return null;
   }
   try {
-    return JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as Record<string, string>;
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as Record<string, string>;
+    const exp = Number(parsed.exp);
+    if (!Number.isFinite(exp) || Date.now() > exp) {
+      return null;
+    }
+    return parsed;
   } catch {
     return null;
   }

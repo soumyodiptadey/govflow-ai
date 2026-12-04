@@ -13,7 +13,7 @@
   --color-civic-border: #E6EBED;
   --color-civic-teal: #20B8A9;
   --color-civic-aqua: #38C9B8;
-  --color-civic-teal-deep: #158479;
+  --color-civic-teal-deep: #0F6D63;
   --color-civic-tint: #E8F7F5;
 
   --color-civic-dark-bg: #202729;
@@ -75,7 +75,7 @@
 
 .btn-soft-teal {
   background-color: #E6F7F5;
-  color: #158479;
+  color: #0F6D63;
 }
 
 .btn-soft-teal:hover {

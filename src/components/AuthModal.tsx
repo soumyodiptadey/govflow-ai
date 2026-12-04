@@ -416,7 +416,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
             onClick={() => setSelectedRole('citizen')}
             className={`inline-flex items-center justify-center gap-2 py-2 px-3 rounded-[10px] text-xs font-semibold whitespace-nowrap ${
               selectedRole === 'citizen'
-                ? 'bg-white dark:bg-[#323D40] text-[#158479] dark:text-[#6CE0D2] shadow-xs'
+                ? 'bg-white dark:bg-[#323D40] text-[#0F6D63] dark:text-[#6CE0D2] shadow-xs'
                 : 'text-[#5C6B73] dark:text-[#A3B1B6]'
             }`}
           >
@@ -428,7 +428,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
             onClick={() => setSelectedRole('officer')}
             className={`inline-flex items-center justify-center gap-2 py-2 px-3 rounded-[10px] text-xs font-semibold whitespace-nowrap ${
               selectedRole === 'officer'
-                ? 'bg-white dark:bg-[#323D40] text-[#158479] dark:text-[#6CE0D2] shadow-xs'
+                ? 'bg-white dark:bg-[#323D40] text-[#0F6D63] dark:text-[#6CE0D2] shadow-xs'
                 : 'text-[#5C6B73] dark:text-[#A3B1B6]'
             }`}
           >
@@ -516,7 +516,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
             onClick={() => setChannel('email')}
             className={`py-2 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 border ${
               channel === 'email'
-                ? 'border-[#20B8A9] bg-[#E6F7F5] dark:bg-[#20B8A9]/18 text-[#158479] dark:text-[#6CE0D2]'
+                ? 'border-[#20B8A9] bg-[#E6F7F5] dark:bg-[#20B8A9]/18 text-[#0F6D63] dark:text-[#6CE0D2]'
                 : 'border-[#E6EBED] dark:border-[#384447] text-[#5C6B73] dark:text-[#A3B1B6]'
             }`}
           >
@@ -528,7 +528,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
             onClick={() => setChannel('phone')}
             className={`py-2 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 border ${
               channel === 'phone'
-                ? 'border-[#20B8A9] bg-[#E6F7F5] dark:bg-[#20B8A9]/18 text-[#158479] dark:text-[#6CE0D2]'
+                ? 'border-[#20B8A9] bg-[#E6F7F5] dark:bg-[#20B8A9]/18 text-[#0F6D63] dark:text-[#6CE0D2]'
                 : 'border-[#E6EBED] dark:border-[#384447] text-[#5C6B73] dark:text-[#A3B1B6]'
             }`}
           >
@@ -547,7 +547,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
                   onClick={() => setEmailSubMode('password')}
                   className={`font-semibold ${
                     emailSubMode === 'password'
-                      ? 'text-[#158479] dark:text-[#58D6C7] underline'
+                      ? 'text-[#0F6D63] dark:text-[#58D6C7] underline'
                       : 'text-[#5C6B73] dark:text-[#A3B1B6]'
                   }`}
                 >
@@ -558,7 +558,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
                   onClick={() => setEmailSubMode('otp')}
                   className={`font-semibold ${
                     emailSubMode === 'otp'
-                      ? 'text-[#158479] dark:text-[#58D6C7] underline'
+                      ? 'text-[#0F6D63] dark:text-[#58D6C7] underline'
                       : 'text-[#5C6B73] dark:text-[#A3B1B6]'
                   }`}
                 >
@@ -742,7 +742,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
                       setOtpCode('');
                       setInfoMessage(null);
                     }}
-                    className="text-[11px] font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
+                    className="text-[11px] font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline"
                   >
                     Change number
                   </button>
@@ -792,7 +792,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
           <button
             type="button"
             onClick={() => onSwitchMode(mode === 'login' ? 'register' : 'login')}
-            className="font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
+            className="font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline"
           >
             {mode === 'login' ? 'Create account' : 'Sign in instead'}
           </button>
@@ -806,7 +806,7 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
           <button
             type="button"
             onClick={handleDemoFallback}
-            className="font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline whitespace-nowrap"
+            className="font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline whitespace-nowrap"
           >
             Continue in Demo Mode →
           </button>

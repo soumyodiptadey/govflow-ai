@@ -15,7 +15,7 @@ export function ServiceCard({ service, onApply, compact = false }: ServiceCardPr
     <article className="civic-card p-6 flex flex-col justify-between gap-5 hover:border-[#20B8A9]/45 dark:hover:border-[#38C9B8]/45 transition-colors">
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#E6F7F5] dark:bg-[#20B8A9]/15 text-[#158479] dark:text-[#58D6C7] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-[#E6F7F5] dark:bg-[#20B8A9]/15 text-[#0F6D63] dark:text-[#58D6C7] flex items-center justify-center shrink-0">
             <ServiceIcon name={service.iconName} className="w-5 h-5" />
           </div>
           <span className="text-xs font-medium text-[#5C6B73] dark:text-[#A3B1B6] text-right">
@@ -24,7 +24,7 @@ export function ServiceCard({ service, onApply, compact = false }: ServiceCardPr
         </div>
 
         <div>
-          <p className="text-xs font-medium text-[#158479] dark:text-[#58D6C7]">
+          <p className="text-xs font-medium text-[#0F6D63] dark:text-[#58D6C7]">
             {service.category}
           </p>
           <h3 className="mt-1 font-display text-lg font-bold text-[#263238] dark:text-[#F3F7F7] leading-snug">
@@ -65,7 +65,7 @@ export function ServiceCard({ service, onApply, compact = false }: ServiceCardPr
                   href={govPortal.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline"
                 >
                   <span>Indian Gov Portal: {govPortal.portalName}</span>
                   <ExternalLink className="w-3 h-3" aria-hidden="true" />

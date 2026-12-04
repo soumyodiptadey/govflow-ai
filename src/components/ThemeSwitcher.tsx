@@ -34,7 +34,7 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
               title={`${label} mode`}
               className={`inline-flex items-center justify-center w-8 h-8 rounded-[10px] text-xs font-medium whitespace-nowrap shrink-0 ${
                 active
-                  ? 'bg-white dark:bg-[#323D40] text-[#158479] dark:text-[#6CE0D2] shadow-xs'
+                  ? 'bg-white dark:bg-[#323D40] text-[#0F6D63] dark:text-[#6CE0D2] shadow-xs'
                   : 'text-[#5C6B73] dark:text-[#A3B1B6] hover:text-[#263238] dark:hover:text-[#F3F7F7]'
               }`}
             >
@@ -62,7 +62,7 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
             aria-pressed={active}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-medium whitespace-nowrap shrink-0 ${
               active
-                ? 'bg-white dark:bg-[#323D40] text-[#158479] dark:text-[#6CE0D2] shadow-xs'
+                ? 'bg-white dark:bg-[#323D40] text-[#0F6D63] dark:text-[#6CE0D2] shadow-xs'
                 : 'text-[#5C6B73] dark:text-[#A3B1B6] hover:text-[#263238] dark:hover:text-[#F3F7F7]'
             }`}
           >

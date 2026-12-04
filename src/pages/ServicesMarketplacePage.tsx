@@ -156,7 +156,7 @@ export function ServicesMarketplacePage() {
           <button
             type="button"
             onClick={handleClearFilters}
-            className="font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
+            className="font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline"
           >
             Reset filters
           </button>

@@ -237,7 +237,7 @@ export function IdentityVerificationPage() {
                     type="button"
                     disabled={avatarBusy}
                     onClick={() => avatarFileRef.current?.click()}
-                    className="font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
+                    className="font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline"
                   >
                     {avatarBusy ? 'Saving photo…' : 'Change Photo'}
                   </button>
@@ -251,7 +251,7 @@ export function IdentityVerificationPage() {
                   </button>
                 </div>
                 {avatarStatus && (
-                  <p className="mt-1 text-xs font-medium text-[#158479] dark:text-[#58D6C7]">
+                  <p className="mt-1 text-xs font-medium text-[#0F6D63] dark:text-[#58D6C7]">
                     {avatarStatus}
                   </p>
                 )}
@@ -402,7 +402,7 @@ export function IdentityVerificationPage() {
               AES-256 encrypted credentials eligible for consent-gated reuse across services.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#158479] dark:text-[#58D6C7]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F6D63] dark:text-[#58D6C7]">
             <Lock className="w-3.5 h-3.5" aria-hidden="true" />
             Encrypted Storage
           </span>
@@ -496,7 +496,7 @@ export function IdentityVerificationPage() {
             >
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-[#158479] dark:text-[#58D6C7]">
+                  <span className="text-[11px] font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
                     {portal.category}
                   </span>
                   <span className="text-[11px] font-mono text-[#78858B] truncate">

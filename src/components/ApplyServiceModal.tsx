@@ -128,7 +128,7 @@ export function ApplyServiceModal({ service, onClose }: ApplyServiceModalProps) 
       <div className="civic-card w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-7">
         <div className="flex items-start justify-between gap-4 pb-5 border-b border-[#E6EBED] dark:border-[#384447]">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-[#E6F7F5] dark:bg-[#20B8A9]/15 text-[#158479] dark:text-[#58D6C7] flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-[#E6F7F5] dark:bg-[#20B8A9]/15 text-[#0F6D63] dark:text-[#58D6C7] flex items-center justify-center shrink-0">
               <ServiceIcon name={service.iconName} className="w-5 h-5" />
             </div>
             <div>
@@ -227,7 +227,7 @@ export function ApplyServiceModal({ service, onClose }: ApplyServiceModalProps) 
                     href={serviceGovPortal.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
+                    className="inline-flex items-center gap-1 font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline"
                   >
                     <span>{serviceGovPortal.portalName}</span>
                     <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -374,7 +374,7 @@ export function ApplyServiceModal({ service, onClose }: ApplyServiceModalProps) 
                                 href={docPortal.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
+                                className="inline-flex items-center gap-1 font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline"
                               >
                                 <span>{docPortal.portalName}</span>
                                 <ExternalLink className="w-3 h-3" aria-hidden="true" />

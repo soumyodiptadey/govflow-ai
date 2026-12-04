@@ -52,7 +52,7 @@ export function AIVerificationPage() {
 
       {/* Human-in-the-Loop Governance Notice */}
       <div className="civic-card p-4 flex items-start gap-3.5 bg-[#E8F7F5]/60 dark:bg-[#20B8A9]/10">
-        <ShieldAlert className="w-5 h-5 text-[#158479] dark:text-[#58D6C7] shrink-0 mt-0.5" aria-hidden="true" />
+        <ShieldAlert className="w-5 h-5 text-[#0F6D63] dark:text-[#58D6C7] shrink-0 mt-0.5" aria-hidden="true" />
         <p className="text-xs leading-relaxed text-[#263238] dark:text-[#DCE4E6]">
           <strong>Human Oversight Policy:</strong> The AI Verification Engine assists officers by
           checking completeness, missing documents, duplicates, and statutory rules. Final approvals,
@@ -82,7 +82,7 @@ export function AIVerificationPage() {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-mono font-semibold text-[#158479] dark:text-[#58D6C7]">
+                    <span className="text-xs font-mono font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
                       {app.id}
                     </span>
                     <span className="text-xs font-mono font-bold tabular-nums text-[#263238] dark:text-[#F3F7F7]">
@@ -111,7 +111,7 @@ export function AIVerificationPage() {
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[#E6EBED] dark:border-[#384447]">
                 <div>
                   <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#5C6B73] dark:text-[#A3B1B6]">
-                    <span className="font-mono font-semibold text-[#158479] dark:text-[#58D6C7]">
+                    <span className="font-mono font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
                       {selectedApp.id}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -158,7 +158,7 @@ export function AIVerificationPage() {
                 </div>
 
                 <div className="md:col-span-8 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#158479] dark:text-[#58D6C7]">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
                     <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>AI-Generated Review Summary</span>
                   </div>
@@ -242,7 +242,7 @@ export function AIVerificationPage() {
                 <div className="flex items-center gap-3">
                   <Link
                     to={`/tracking/${selectedApp.id}`}
-                    className="text-xs font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
+                    className="text-xs font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline"
                   >
                     View Tracking Timeline
                   </Link>

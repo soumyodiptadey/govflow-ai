@@ -1,5 +1,5 @@
-import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { CivicProvider } from './context/CivicContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -36,6 +36,112 @@ const AuthCallbackPage = lazy(() =>
   import('./pages/AuthCallbackPage').then((m) => ({ default: m.AuthCallbackPage }))
 );
 
+const SITE_ORIGIN = 'https://govflow-ai-gilt.vercel.app';
+
+const ROUTE_META: Array<{
+  match: (pathname: string) => boolean;
+  title: string;
+  description: string;
+  robots?: string;
+}> = [
+  {
+    match: (p) => p === '/',
+    title: 'GovFlow Ai — AI-Powered Government Services Platform',
+    description:
+      'One Identity. Every Service. Faster Government. Unified AI-powered platform for digital government permits, certificates, licences, and citizen services in India.',
+  },
+  {
+    match: (p) => p === '/services',
+    title: 'Government Services Directory | GovFlow Ai',
+    description:
+      'Browse verified Indian government certificates, licences, passports, PAN, and municipal permits with INR fees and official portal links.',
+  },
+  {
+    match: (p) => p === '/assistant',
+    title: 'AI Service Assistant | GovFlow Ai',
+    description:
+      'Guided AI eligibility check, document preparation, and smart intake for digital citizen services.',
+  },
+  {
+    match: (p) => p === '/identity',
+    title: 'Digital Identity & Document Vault | GovFlow Ai',
+    description:
+      'Manage your unified citizen profile, KYC verification status, profile photo, and reusable verified documents.',
+  },
+  {
+    match: (p) => p === '/dashboard',
+    title: 'Citizen Dashboard | GovFlow Ai',
+    description:
+      'View active government applications, INR fee receipts, vault readiness, and application timelines in one dashboard.',
+  },
+  {
+    match: (p) => p.startsWith('/tracking'),
+    title: 'Track Application Status | GovFlow Ai',
+    description:
+      'Real-time status tracking, department review stages, and official reference IDs for submitted citizen applications.',
+  },
+  {
+    match: (p) => p === '/verification',
+    title: 'AI Document Verification Engine | GovFlow Ai',
+    description:
+      'Automated cross-check of uploaded documents, residency rules, and eligibility criteria before submission.',
+  },
+  {
+    match: (p) => p === '/officer',
+    title: 'Officer Review Console | GovFlow Ai',
+    description:
+      'Department officer queue for reviewing verified citizen applications and AI pre-check reports.',
+    robots: 'noindex, nofollow',
+  },
+  {
+    match: (p) => p === '/departments',
+    title: 'Department SLA & Routing | GovFlow Ai',
+    description:
+      'Monitor civic department workloads, processing SLA metrics, and digital portal routing.',
+    robots: 'noindex, nofollow',
+  },
+  {
+    match: (p) => p === '/notifications',
+    title: 'Notifications & Alerts | GovFlow Ai',
+    description:
+      'Stay updated on verification alerts, status transitions, and document action requests.',
+    robots: 'noindex, nofollow',
+  },
+  {
+    match: (p) => p === '/auth/callback',
+    title: 'Completing Sign-In | GovFlow Ai',
+    description: 'Verifying authentication session for GovFlow Ai.',
+    robots: 'noindex, nofollow',
+  },
+];
+
+function RouteMetadata() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    const meta = ROUTE_META.find((entry) => entry.match(pathname)) ?? ROUTE_META[0];
+    document.title = meta.title;
+
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) {
+      descEl.setAttribute('content', meta.description);
+    }
+
+    const robotsEl = document.querySelector('meta[name="robots"]');
+    if (robotsEl) {
+      robotsEl.setAttribute('content', meta.robots ?? 'index, follow');
+    }
+
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl) {
+      canonicalEl.setAttribute('href', `${SITE_ORIGIN}${pathname === '/' ? '/' : pathname}`);
+    }
+  }, [pathname]);
+
+  return null;
+}
+
 function RouteLoadingFallback() {
   return (
     <div className="min-h-[40vh] flex items-center justify-center text-sm text-[#5C6B73] dark:text-[#A3B1B6]">
@@ -57,6 +163,7 @@ export default function App() {
     <ThemeProvider>
       <CivicProvider>
         <BrowserRouter>
+          <RouteMetadata />
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route

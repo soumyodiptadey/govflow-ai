@@ -326,7 +326,7 @@ export function OfficerDashboardPage() {
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 text-xs">
-                        <span className="font-mono font-semibold text-[#158479] dark:text-[#58D6C7]">
+                        <span className="font-mono font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
                           {app.id}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -356,7 +356,7 @@ export function OfficerDashboardPage() {
           <section className="lg:col-span-5 civic-card p-6 space-y-5">
             <div className="pb-4 border-b border-[#E6EBED] dark:border-[#384447]">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-mono font-semibold text-[#158479] dark:text-[#58D6C7]">
+                <span className="text-xs font-mono font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
                   {selectedApp.id}
                 </span>
                 <ApplicationStatusText status={selectedApp.status} />
@@ -394,7 +394,7 @@ export function OfficerDashboardPage() {
             {/* AI Verification Summary */}
             <div className="p-4 rounded-2xl bg-[#F5F7F8] dark:bg-[#202729] space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#158479] dark:text-[#58D6C7]">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                   AI Verification Summary
                 </span>

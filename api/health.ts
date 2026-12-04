@@ -21,17 +21,11 @@ export async function GET(): Promise<Response> {
 
   try {
     await client.connect();
-    const { rows } = await client.query(`
-      select
-        (select count(*)::int from public.user_profiles) as users_count,
-        (select count(*)::int from public.login_events) as logins_count,
-        (select count(*)::int from public.user_applications) as applications_count
-    `);
+    await client.query('SELECT 1');
     return Response.json({
       ok: true,
       database: 'connected',
       provider: 'supabase-postgres',
-      stats: rows[0] ?? { users_count: 0, logins_count: 0, applications_count: 0 },
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Database connection error';

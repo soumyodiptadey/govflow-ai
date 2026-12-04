@@ -152,7 +152,7 @@ export function CitizenDashboardPage() {
               </span>
             </div>
             {avatarMsg && (
-              <p className="mt-1 text-xs font-medium text-[#158479] dark:text-[#58D6C7]">
+              <p className="mt-1 text-xs font-medium text-[#0F6D63] dark:text-[#58D6C7]">
                 {avatarMsg}
               </p>
             )}
@@ -225,7 +225,7 @@ export function CitizenDashboardPage() {
               className="civic-card p-5 flex items-center justify-between gap-4 hover:border-[#20B8A9]/50 dark:hover:border-[#38C9B8]/50 group"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#E6F7F5] dark:bg-[#20B8A9]/15 text-[#158479] dark:text-[#58D6C7] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#E6F7F5] dark:bg-[#20B8A9]/15 text-[#0F6D63] dark:text-[#58D6C7] flex items-center justify-center shrink-0">
                   <Icon className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
@@ -255,7 +255,7 @@ export function CitizenDashboardPage() {
               </h2>
               <Link
                 to="/tracking"
-                className="text-xs font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline whitespace-nowrap"
+                className="text-xs font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline whitespace-nowrap"
               >
                 View all →
               </Link>
@@ -313,7 +313,7 @@ export function CitizenDashboardPage() {
             {activeTrackingApp && (
               <Link
                 to={`/tracking/${activeTrackingApp.id}`}
-                className="text-xs font-mono font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
+                className="text-xs font-mono font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline"
               >
                 {activeTrackingApp.id}
               </Link>
@@ -348,7 +348,7 @@ export function CitizenDashboardPage() {
             </div>
             <Link
               to="/services"
-              className="text-xs font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline whitespace-nowrap"
+              className="text-xs font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline whitespace-nowrap"
             >
               Full catalogue →
             </Link>
@@ -387,7 +387,7 @@ export function CitizenDashboardPage() {
             </h2>
             <Link
               to="/notifications"
-              className="text-xs font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline whitespace-nowrap"
+              className="text-xs font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline whitespace-nowrap"
             >
               Manage →
             </Link>

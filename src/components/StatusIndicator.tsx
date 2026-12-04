@@ -35,14 +35,14 @@ export function ApplicationStatusText({ status }: { status: ApplicationStatus })
       );
     case 'Officer Review':
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#158479] dark:text-[#58D6C7] whitespace-nowrap">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F6D63] dark:text-[#58D6C7] whitespace-nowrap">
           <UserCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Officer Review</span>
         </span>
       );
     case 'Under AI Review':
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#158479] dark:text-[#58D6C7] whitespace-nowrap">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F6D63] dark:text-[#58D6C7] whitespace-nowrap">
           <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Under AI Review</span>
         </span>

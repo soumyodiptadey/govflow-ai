@@ -17,7 +17,7 @@ export function StatCard({
 }: StatCardProps) {
   const iconTone = {
     default: 'bg-[#F0F4F6] text-[#263238] dark:bg-[#222B2D] dark:text-[#D9E3E6]',
-    teal: 'bg-[#E6F7F5] text-[#158479] dark:bg-[#20B8A9]/15 dark:text-[#58D6C7]',
+    teal: 'bg-[#E6F7F5] text-[#0F6D63] dark:bg-[#20B8A9]/15 dark:text-[#58D6C7]',
     success: 'bg-[#ECFDF3] text-[#16803C] dark:bg-[#16803C]/20 dark:text-[#5CD68D]',
     warning: 'bg-[#FFFBEB] text-[#B45309] dark:bg-[#B45309]/20 dark:text-[#F5B95B]',
     error: 'bg-[#FEF2F2] text-[#C83E3E] dark:bg-[#C83E3E]/20 dark:text-[#F48484]',

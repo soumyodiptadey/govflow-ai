@@ -125,7 +125,7 @@ export function NotificationsPage() {
                           {item.title}
                         </h2>
                         {!item.read && (
-                          <span className="text-[11px] font-semibold text-[#158479] dark:text-[#58D6C7]">
+                          <span className="text-[11px] font-semibold text-[#0F6D63] dark:text-[#58D6C7]">
                             · New
                           </span>
                         )}
@@ -140,7 +140,7 @@ export function NotificationsPage() {
                         {item.actionRoute && item.actionLabel && (
                           <Link
                             to={item.actionRoute}
-                            className="inline-flex items-center gap-1 font-semibold text-[#158479] dark:text-[#58D6C7] hover:underline"
+                            className="inline-flex items-center gap-1 font-semibold text-[#0F6D63] dark:text-[#58D6C7] hover:underline"
                           >
                             <span>{item.actionLabel}</span>
                             <ArrowRight className="w-3 h-3" aria-hidden="true" />

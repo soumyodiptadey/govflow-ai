@@ -26,7 +26,7 @@ export function AuthCallbackPage() {
       const tokenHash = searchParams.get('token_hash');
       const type = (searchParams.get('type') as 'magiclink' | 'email' | null) ?? 'magiclink';
       const next = searchParams.get('next') || '/dashboard';
-      const safeNext = next.startsWith('/') ? next : '/dashboard';
+      const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
 
       if (tokenHash) {
         const { error: verifyErr } = await supabase.auth.verifyOtp({

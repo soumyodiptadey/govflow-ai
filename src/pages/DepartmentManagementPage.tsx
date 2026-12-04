@@ -70,7 +70,7 @@ export function DepartmentManagementPage() {
                   <span className="text-sm font-semibold text-[#263238] dark:text-[#F3F7F7] truncate">
                     {dept.name}
                   </span>
-                  <span className="text-xs font-mono tabular-nums text-[#158479] dark:text-[#58D6C7]">
+                  <span className="text-xs font-mono tabular-nums text-[#0F6D63] dark:text-[#58D6C7]">
                     {count}
                   </span>
                 </div>
@@ -88,7 +88,7 @@ export function DepartmentManagementPage() {
           <div className="civic-card p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[#E6EBED] dark:border-[#384447]">
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-2xl bg-[#E6F7F5] dark:bg-[#20B8A9]/15 text-[#158479] dark:text-[#58D6C7] flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-2xl bg-[#E6F7F5] dark:bg-[#20B8A9]/15 text-[#0F6D63] dark:text-[#58D6C7] flex items-center justify-center shrink-0">
                   <Building2 className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
