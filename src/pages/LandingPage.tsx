@@ -698,7 +698,8 @@ export function LandingPage() {
                     Human Escalation &amp; Tickets
                   </h3>
                   <p className="text-xs text-[#5C6B73] dark:text-[#A3B1B6] mt-0.5 leading-relaxed">
-                    Need manual review? Switch to Raise Ticket inside WAPA to generate a priority `WAPA-SUP` ID.
+                    Need manual review? Switch to Raise Ticket inside WAPA to generate a priority{' '}
+                    <code className="font-mono text-[11px]">WAPA-SUP</code> ID.
                   </p>
                 </div>
               </div>
