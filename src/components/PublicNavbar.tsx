@@ -29,7 +29,7 @@ export function PublicNavbar({ onOpenAuth }: PublicNavbarProps) {
         {/* Zone 2: Clean single-line navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#5C6B73] dark:text-[#A3B1B6]"
+          className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#5C6B73] dark:text-[#A3B1B6]"
         >
           <a
             href="#home"
@@ -60,6 +60,12 @@ export function PublicNavbar({ onOpenAuth }: PublicNavbarProps) {
             className="hover:text-[#263238] dark:hover:text-[#F3F7F7] whitespace-nowrap shrink-0"
           >
             About Us
+          </a>
+          <a
+            href="#support"
+            className="hover:text-[#263238] dark:hover:text-[#F3F7F7] whitespace-nowrap shrink-0"
+          >
+            Support
           </a>
         </nav>
 
@@ -155,6 +161,13 @@ export function PublicNavbar({ onOpenAuth }: PublicNavbarProps) {
               className="px-3 py-2.5 rounded-xl text-[#263238] dark:text-[#F3F7F7] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436]"
             >
               About Us
+            </a>
+            <a
+              href="#support"
+              onClick={() => setMobileOpen(false)}
+              className="px-3 py-2.5 rounded-xl text-[#263238] dark:text-[#F3F7F7] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436]"
+            >
+              Support
             </a>
           </nav>
           <div className="pt-2 border-t border-[#E6EBED] dark:border-[#384447] grid grid-cols-2 gap-2.5">

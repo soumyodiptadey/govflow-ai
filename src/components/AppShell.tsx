@@ -8,6 +8,7 @@ import {
   FileSearch,
   Home,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
   Menu,
   Shield,
@@ -164,7 +165,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Profile Footer */}
-        <div className="p-3.5 border-t border-[#E6EBED] dark:border-[#384447]">
+        <div className="p-3.5 border-t border-[#E6EBED] dark:border-[#384447] space-y-2">
+          <Link
+            to="/#support"
+            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#0F6D63] dark:text-[#58D6C7] bg-[#E6F7F5]/60 dark:bg-[#20B8A9]/10 hover:bg-[#E6F7F5] dark:hover:bg-[#20B8A9]/20"
+          >
+            <LifeBuoy className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>WAPA Support Assistant</span>
+          </Link>
           <div className="flex items-center gap-3 p-2 rounded-xl">
             <img
               src={activeUser.avatar}

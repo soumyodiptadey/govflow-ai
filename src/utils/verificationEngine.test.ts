@@ -7,6 +7,7 @@ import {
   resolveEffectiveTheme,
   runAIVerification,
 } from './verificationEngine';
+import { createSupportTicketRef, generateWapaSupportResponse } from './wapaSupport';
 import {
   GOVERNMENT_SERVICES,
   INITIAL_APPLICATIONS,
@@ -128,4 +129,37 @@ test('generateAssistantResponse handles income certificate query and application
   );
   assert.ok(statusReply.text.includes('GOV-2026-DRV-1042'));
   assert.ok(statusReply.text.includes('Officer Review'));
+});
+
+test('generateWapaSupportResponse handles login/photo/ticket intents and application status routing', () => {
+  const loginHelp = generateWapaSupportResponse(
+    'Google login or Phone OTP help',
+    GOVERNMENT_SERVICES,
+    INITIAL_APPLICATIONS
+  );
+  assert.ok(loginHelp.text.includes('Google Sign-In'));
+  assert.equal(loginHelp.actionLink?.to, '/dashboard');
+
+  const photoHelp = generateWapaSupportResponse(
+    'How do I upload a profile photo?',
+    GOVERNMENT_SERVICES,
+    INITIAL_APPLICATIONS
+  );
+  assert.equal(photoHelp.actionLink?.to, '/identity');
+
+  const ticketHelp = generateWapaSupportResponse(
+    'I want to raise a support ticket',
+    GOVERNMENT_SERVICES,
+    INITIAL_APPLICATIONS
+  );
+  assert.equal(ticketHelp.switchToTicket, true);
+
+  const trackingHelp = generateWapaSupportResponse(
+    'Check status of GOV-2026-DRV-1042',
+    GOVERNMENT_SERVICES,
+    INITIAL_APPLICATIONS
+  );
+  assert.ok(trackingHelp.text.includes('GOV-2026-DRV-1042'));
+  assert.equal(trackingHelp.actionLink?.to, '/tracking');
+  assert.match(createSupportTicketRef(), /^WAPA-SUP-\d{4}$/);
 });

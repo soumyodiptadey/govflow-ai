@@ -116,10 +116,17 @@ const ROUTE_META: Array<{
 ];
 
 function RouteMetadata() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
     const meta = ROUTE_META.find((entry) => entry.match(pathname)) ?? ROUTE_META[0];
     document.title = meta.title;
 
@@ -137,7 +144,7 @@ function RouteMetadata() {
     if (canonicalEl) {
       canonicalEl.setAttribute('href', `${SITE_ORIGIN}${pathname === '/' ? '/' : pathname}`);
     }
-  }, [pathname]);
+  }, [pathname, hash]);
 
   return null;
 }
