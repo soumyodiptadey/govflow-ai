@@ -381,21 +381,21 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#263238]/40 dark:bg-black/60 backdrop-blur-[2px] p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#181F22]/40 dark:bg-black/60 backdrop-blur-md p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="civic-card w-full max-w-md p-6 sm:p-7 my-auto">
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E6EBED] dark:border-[#384447]">
+      <div className="ios-sheet w-full max-w-md p-6 sm:p-7 my-auto">
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-black/6 dark:border-white/10">
           <div>
             <h2
               id="auth-modal-title"
-              className="font-display text-xl font-bold text-[#263238] dark:text-[#F3F7F7]"
+              className="font-display text-xl font-bold text-[#1D272C] dark:text-[#F3F7F7]"
             >
               {mode === 'login' ? 'Sign in to GovFlow Ai' : 'Create Civic Account'}
             </h2>
-            <p className="mt-1 text-xs text-[#5C6B73] dark:text-[#A3B1B6]">
+            <p className="mt-1 text-xs text-[#55646C] dark:text-[#A3B1B6]">
               Sign in with Google, Email, or Mobile Number (stored in Postgres).
             </p>
           </div>
@@ -403,21 +403,21 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
             type="button"
             onClick={onClose}
             aria-label="Close authentication modal"
-            className="w-9 h-9 rounded-xl flex items-center justify-center text-[#5C6B73] hover:bg-[#F5F7F8] dark:text-[#A3B1B6] dark:hover:bg-[#202729]"
+            className="w-9 h-9 rounded-full liquid-glass-track flex items-center justify-center text-[#55646C] dark:text-[#A3B1B6]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Role Selector */}
-        <div className="mt-4 grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F0F4F6] dark:bg-[#202729]">
+        <div className="mt-4 grid grid-cols-2 gap-1.5 p-1 rounded-full liquid-glass-track">
           <button
             type="button"
             onClick={() => setSelectedRole('citizen')}
-            className={`inline-flex items-center justify-center gap-2 py-2 px-3 rounded-[10px] text-xs font-semibold whitespace-nowrap ${
+            className={`inline-flex items-center justify-center gap-2 py-2 px-3 rounded-full text-xs font-semibold whitespace-nowrap ${
               selectedRole === 'citizen'
-                ? 'bg-white dark:bg-[#323D40] text-[#0F6D63] dark:text-[#6CE0D2] shadow-xs'
-                : 'text-[#5C6B73] dark:text-[#A3B1B6]'
+                ? 'liquid-glass-active text-[#0F6D63] dark:text-[#6CE0D2]'
+                : 'text-[#55646C] dark:text-[#A3B1B6]'
             }`}
           >
             <User className="w-3.5 h-3.5" aria-hidden="true" />
@@ -426,10 +426,10 @@ export function AuthModal({ mode, open, onClose, onSwitchMode }: AuthModalProps)
           <button
             type="button"
             onClick={() => setSelectedRole('officer')}
-            className={`inline-flex items-center justify-center gap-2 py-2 px-3 rounded-[10px] text-xs font-semibold whitespace-nowrap ${
+            className={`inline-flex items-center justify-center gap-2 py-2 px-3 rounded-full text-xs font-semibold whitespace-nowrap ${
               selectedRole === 'officer'
-                ? 'bg-white dark:bg-[#323D40] text-[#0F6D63] dark:text-[#6CE0D2] shadow-xs'
-                : 'text-[#5C6B73] dark:text-[#A3B1B6]'
+                ? 'liquid-glass-active text-[#0F6D63] dark:text-[#6CE0D2]'
+                : 'text-[#55646C] dark:text-[#A3B1B6]'
             }`}
           >
             <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />

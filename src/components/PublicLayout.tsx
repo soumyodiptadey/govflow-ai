@@ -14,12 +14,12 @@ export function PublicLayout({ children }: PublicLayoutProps) {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F7F8] dark:bg-[#202729] text-[#263238] dark:text-[#F3F7F7]">
+    <div className="min-h-screen flex flex-col ios-ambient-canvas text-[#1D272C] dark:text-[#F3F7F7]">
       <PublicNavbar onOpenAuth={(mode) => setAuthModal({ open: true, mode })} />
 
       <main className="flex-1">{children}</main>
 
-      <footer className="border-t border-[#E6EBED] dark:border-[#384447] bg-white/70 dark:bg-[#252E30]/60 py-10">
+      <footer className="border-t border-[#DCE5E9]/70 dark:border-white/10 bg-white/55 dark:bg-[#242E32]/55 backdrop-blur-md py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#5C6B73] dark:text-[#A3B1B6]">
           <div className="flex items-center gap-2.5">
             <span className="font-display font-bold text-sm text-[#263238] dark:text-[#F3F7F7]">

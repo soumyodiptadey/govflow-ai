@@ -2,23 +2,23 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "DM Sans", "Segoe UI", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-civic-bg: #F5F7F8;
+  --color-civic-bg: #F2F6F8;
   --color-civic-surface: #FFFFFF;
-  --color-civic-ink: #263238;
-  --color-civic-muted: #5C6B73;
-  --color-civic-border: #E6EBED;
+  --color-civic-ink: #1D272C;
+  --color-civic-muted: #55646C;
+  --color-civic-border: #DCE5E9;
   --color-civic-teal: #20B8A9;
   --color-civic-aqua: #38C9B8;
   --color-civic-teal-deep: #0F6D63;
   --color-civic-tint: #E8F7F5;
 
-  --color-civic-dark-bg: #202729;
-  --color-civic-dark-nav: #252E30;
-  --color-civic-dark-surface: #2B3436;
+  --color-civic-dark-bg: #181F22;
+  --color-civic-dark-nav: #242E32;
+  --color-civic-dark-surface: #253034;
   --color-civic-dark-ink: #F3F7F7;
   --color-civic-dark-muted: #A3B1B6;
   --color-civic-dark-border: #384447;
@@ -40,17 +40,17 @@
   }
 
   body {
-    transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: background-color 240ms cubic-bezier(0.22, 1, 0.36, 1), color 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   button, a, input, select, textarea {
     transition:
-      background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-      color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 160ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   :focus-visible {
@@ -59,23 +59,120 @@
   }
 }
 
+/* iOS 27 Ambient Refractive Backdrop */
+.ios-ambient-canvas {
+  background-color: #F2F6F8;
+  background-image:
+    radial-gradient(at 8% 0%, rgba(32, 184, 169, 0.12) 0px, transparent 48%),
+    radial-gradient(at 92% 10%, rgba(56, 189, 248, 0.11) 0px, transparent 44%),
+    radial-gradient(at 50% 95%, rgba(32, 184, 169, 0.08) 0px, transparent 52%);
+  background-attachment: fixed;
+}
+
+.dark .ios-ambient-canvas {
+  background-color: #181F22;
+  background-image:
+    radial-gradient(at 8% 0%, rgba(32, 184, 169, 0.16) 0px, transparent 50%),
+    radial-gradient(at 92% 12%, rgba(56, 189, 248, 0.10) 0px, transparent 45%),
+    radial-gradient(at 50% 95%, rgba(20, 140, 130, 0.12) 0px, transparent 55%);
+  background-attachment: fixed;
+}
+
+/* iOS 27 Liquid Glass Surface (for Floating Bars, Docks & Controls) */
+.liquid-glass {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(246, 250, 252, 0.64) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(15, 35, 42, 0.04),
+    0 10px 30px -10px rgba(15, 35, 42, 0.12),
+    0 0 0 1px rgba(15, 35, 42, 0.055);
+}
+
+.dark .liquid-glass {
+  background: linear-gradient(155deg, rgba(50, 62, 66, 0.74) 0%, rgba(36, 46, 50, 0.66) 100%);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 14px 36px -10px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+/* Inset Liquid Glass Pill Track */
+.liquid-glass-track {
+  background: rgba(226, 235, 239, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 1px 2px rgba(15, 35, 42, 0.06);
+}
+
+.dark .liquid-glass-track {
+  background: rgba(22, 29, 32, 0.56);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+
+/* Raised Liquid Glass Active Pill */
+.liquid-glass-active {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 2px 8px rgba(15, 35, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.dark .liquid-glass-active {
+  background: rgba(28, 36, 39, 0.88);
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* iOS 27 Modal Sheet */
+.ios-sheet {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 251, 252, 0.90) 100%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 30px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 24px 60px -12px rgba(15, 35, 42, 0.24),
+    0 0 0 1px rgba(15, 35, 42, 0.06);
+}
+
+.dark .ios-sheet {
+  background: linear-gradient(160deg, rgba(44, 54, 58, 0.92) 0%, rgba(33, 41, 44, 0.90) 100%);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 24px 64px -12px rgba(0, 0, 0, 0.62);
+}
+
 .btn-teal {
-  background-image: linear-gradient(135deg, #20B8A9 0%, #38C9B8 100%);
+  background-image: linear-gradient(135deg, #20B8A9 0%, #34CBB9 100%);
   color: #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 4px 12px -2px rgba(32, 184, 169, 0.28);
 }
 
 .btn-teal:hover {
-  filter: brightness(0.97);
-  box-shadow: 0 6px 18px -4px rgba(32, 184, 169, 0.36);
+  filter: brightness(0.98);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 8px 20px -4px rgba(32, 184, 169, 0.38);
 }
 
 .btn-teal:active {
-  transform: scale(0.985);
+  transform: scale(0.975);
 }
 
 .btn-soft-teal {
-  background-color: #E6F7F5;
+  background-color: rgba(230, 247, 245, 0.92);
   color: #0F6D63;
+  border: 1px solid rgba(32, 184, 169, 0.16);
 }
 
 .btn-soft-teal:hover {
@@ -85,23 +182,30 @@
 .dark .btn-soft-teal {
   background-color: rgba(32, 184, 169, 0.16);
   color: #6CE0D2;
+  border-color: rgba(108, 224, 210, 0.18);
 }
 
 .dark .btn-soft-teal:hover {
   background-color: rgba(32, 184, 169, 0.24);
 }
 
+/* Concentric Apple-style Content Squircle Cards (crisp readability, never glass-fatigued) */
 .civic-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E6EBED;
-  border-radius: 20px;
-  box-shadow: 0 2px 10px rgba(38, 50, 56, 0.035);
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(218, 228, 232, 0.92);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 4px 18px -4px rgba(24, 42, 48, 0.055),
+    0 1px 2px rgba(24, 42, 48, 0.03);
 }
 
 .dark .civic-card {
-  background-color: #2B3436;
-  border-color: #384447;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+  background-color: rgba(39, 49, 53, 0.92);
+  border-color: rgba(255, 255, 255, 0.095);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 6px 22px -6px rgba(0, 0, 0, 0.34);
 }
 
 .tabular-nums {

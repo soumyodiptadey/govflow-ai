@@ -120,13 +120,13 @@ export function ApplyServiceModal({ service, onClose }: ApplyServiceModalProps) 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#263238]/40 dark:bg-black/60 backdrop-blur-[2px] p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#181F22]/40 dark:bg-black/60 backdrop-blur-md p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="apply-modal-title"
     >
-      <div className="civic-card w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-7">
-        <div className="flex items-start justify-between gap-4 pb-5 border-b border-[#E6EBED] dark:border-[#384447]">
+      <div className="ios-sheet w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-7">
+        <div className="flex items-start justify-between gap-4 pb-5 border-b border-black/6 dark:border-white/10">
           <div className="flex items-center gap-3.5">
             <div className="w-11 h-11 rounded-2xl bg-[#E6F7F5] dark:bg-[#20B8A9]/15 text-[#0F6D63] dark:text-[#58D6C7] flex items-center justify-center shrink-0">
               <ServiceIcon name={service.iconName} className="w-5 h-5" />
@@ -134,11 +134,11 @@ export function ApplyServiceModal({ service, onClose }: ApplyServiceModalProps) 
             <div>
               <h2
                 id="apply-modal-title"
-                className="font-display text-lg font-bold text-[#263238] dark:text-[#F3F7F7]"
+                className="font-display text-lg font-bold text-[#1D272C] dark:text-[#F3F7F7]"
               >
                 {submittedApp ? 'Application Submitted' : `Apply for ${service.name}`}
               </h2>
-              <p className="text-xs text-[#5C6B73] dark:text-[#A3B1B6]">
+              <p className="text-xs text-[#55646C] dark:text-[#A3B1B6]">
                 {service.departmentName} · {service.estimatedProcessingLabel} · {service.feeLabel}
               </p>
             </div>
@@ -147,7 +147,7 @@ export function ApplyServiceModal({ service, onClose }: ApplyServiceModalProps) 
             type="button"
             onClick={onClose}
             aria-label="Close application modal"
-            className="w-9 h-9 rounded-xl flex items-center justify-center text-[#5C6B73] hover:bg-[#F5F7F8] dark:text-[#A3B1B6] dark:hover:bg-[#202729]"
+            className="w-9 h-9 rounded-full liquid-glass-track flex items-center justify-center text-[#55646C] dark:text-[#A3B1B6]"
           >
             <X className="w-4 h-4" />
           </button>

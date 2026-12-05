@@ -98,14 +98,14 @@ export function LandingPage() {
               generation of accessible and intelligent government services.
             </p>
 
-            {/* Prominent AI-Powered Search Bar */}
+            {/* Floating iOS 27 Liquid Glass Search Island */}
             <form
               onSubmit={handleHeroSearch}
-              className="civic-card p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-2xl"
+              className="liquid-glass rounded-[26px] sm:rounded-full p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-2xl"
               role="search"
               aria-label="Search government services"
             >
-              <div className="flex items-center gap-3 flex-1 px-3 py-2">
+              <div className="flex items-center gap-3 flex-1 px-3.5 py-2">
                 <Search className="w-5 h-5 text-[#20B8A9] shrink-0" aria-hidden="true" />
                 <label htmlFor="hero-service-search" className="sr-only">
                   What government service are you looking for?
@@ -116,12 +116,12 @@ export function LandingPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="What government service are you looking for?"
-                  className="w-full bg-transparent text-sm sm:text-[15px] text-[#263238] dark:text-[#F3F7F7] placeholder:text-[#78858B] dark:placeholder:text-[#8E9CA2] focus:outline-none"
+                  className="w-full bg-transparent text-sm sm:text-[15px] text-[#1D272C] dark:text-[#F3F7F7] placeholder:text-[#6B7A82] dark:placeholder:text-[#8E9CA2] focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
-                className="btn-teal px-5 py-3 rounded-2xl text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+                className="btn-teal px-5 py-2.5 rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
               >
                 <Sparkles className="w-4 h-4" aria-hidden="true" />
                 <span>Find Service</span>
@@ -147,7 +147,7 @@ export function LandingPage() {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 to="/services"
-                className="btn-teal inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold whitespace-nowrap"
+                className="btn-teal inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold whitespace-nowrap"
               >
                 <span>Explore Services</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -158,7 +158,7 @@ export function LandingPage() {
                   login('citizen');
                   navigate('/dashboard');
                 }}
-                className="btn-soft-teal inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold whitespace-nowrap"
+                className="btn-soft-teal inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold whitespace-nowrap"
               >
                 <span>Citizen Login</span>
               </button>
@@ -168,7 +168,7 @@ export function LandingPage() {
                   login('officer');
                   navigate('/officer');
                 }}
-                className="px-4 py-3 rounded-2xl text-sm font-semibold text-[#5C6B73] dark:text-[#A3B1B6] hover:text-[#263238] dark:hover:text-[#F3F7F7] whitespace-nowrap"
+                className="px-4 py-3 rounded-full text-sm font-semibold text-[#55646C] dark:text-[#A3B1B6] hover:text-[#1D272C] dark:hover:text-[#F3F7F7] whitespace-nowrap"
               >
                 Officer Console →
               </button>

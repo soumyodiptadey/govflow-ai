@@ -8,47 +8,49 @@ interface PublicNavbarProps {
   onOpenAuth: (mode: 'login' | 'register') => void;
 }
 
+const PUBLIC_NAV_ITEMS = [
+  { to: '/', label: 'Home', end: true },
+  { to: '/services', label: 'Services' },
+  { to: '/how-it-works', label: 'How It Works' },
+  { to: '/civic-departments', label: 'Departments' },
+  { to: '/about', label: 'About Us' },
+  { to: '/support', label: 'Support' },
+  { to: '/contact', label: 'Contact' },
+];
+
 export function PublicNavbar({ onOpenAuth }: PublicNavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { authUser, isAuthenticated, logout } = useCivic();
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#252E30]/95 backdrop-blur-md border-b border-[#E6EBED] dark:border-[#384447]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+    <header className="sticky top-3 z-40 px-3 sm:px-6 lg:px-8 pointer-events-none">
+      <div className="max-w-7xl mx-auto liquid-glass rounded-full h-14 sm:h-[62px] px-3.5 sm:px-5 flex items-center justify-between gap-4 pointer-events-auto">
         {/* Zone 1: Brand Wordmark */}
         <Link
           to="/"
-          className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[#263238] dark:text-[#F3F7F7] whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2.5 font-display text-base sm:text-[17px] font-bold tracking-tight text-[#1D272C] dark:text-[#F3F7F7] whitespace-nowrap shrink-0 pl-1"
         >
-          <span className="w-8 h-8 rounded-xl btn-teal flex items-center justify-center shadow-xs">
+          <span className="w-8 h-8 rounded-full btn-teal flex items-center justify-center">
             <Shield className="w-4 h-4 text-white" aria-hidden="true" />
           </span>
           <span>GovFlow Ai</span>
         </Link>
 
-        {/* Zone 2: Clean single-line navigation links */}
+        {/* Zone 2: iOS 27 Floating Capsule Navigation Pill Track */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-5 text-sm font-medium text-[#5C6B73] dark:text-[#A3B1B6]"
+          className="hidden lg:flex items-center gap-1 p-1 rounded-full liquid-glass-track text-[13px] font-medium text-[#55646C] dark:text-[#A3B1B6]"
         >
-          {[
-            { to: '/', label: 'Home', end: true },
-            { to: '/services', label: 'Services' },
-            { to: '/how-it-works', label: 'How It Works' },
-            { to: '/civic-departments', label: 'Departments' },
-            { to: '/about', label: 'About Us' },
-            { to: '/support', label: 'Support' },
-            { to: '/contact', label: 'Contact' },
-          ].map((item) => (
+          {PUBLIC_NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `whitespace-nowrap shrink-0 transition-colors ${
+                `px-3.5 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-all ${
                   isActive
-                    ? 'text-[#0F6D63] dark:text-[#58D6C7] font-semibold'
-                    : 'hover:text-[#263238] dark:hover:text-[#F3F7F7]'
+                    ? 'liquid-glass-active text-[#0F6D63] dark:text-[#6CE0D2] font-semibold'
+                    : 'hover:text-[#1D272C] dark:hover:text-[#F3F7F7]'
                 }`
               }
             >
@@ -57,21 +59,21 @@ export function PublicNavbar({ onOpenAuth }: PublicNavbarProps) {
           ))}
         </nav>
 
-        {/* Zone 3: Theme + Login/Register controls */}
-        <div className="hidden md:flex items-center gap-3 shrink-0">
+        {/* Zone 3: Theme + Login/Register Capsule Controls */}
+        <div className="hidden md:flex items-center gap-2.5 shrink-0">
           <ThemeSwitcher compact />
           {isAuthenticated && authUser ? (
             <>
               <Link
                 to="/dashboard"
-                className="btn-teal px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0"
+                className="btn-teal px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
               >
                 Open Portal ({authUser.fullName.split(' ')[0]})
               </Link>
               <button
                 type="button"
                 onClick={() => void logout()}
-                className="px-3.5 py-2 rounded-xl text-sm font-semibold text-[#5C6B73] dark:text-[#A3B1B6] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436] whitespace-nowrap shrink-0"
+                className="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#55646C] dark:text-[#A3B1B6] hover:bg-black/5 dark:hover:bg-white/10 whitespace-nowrap shrink-0"
               >
                 Sign Out
               </button>
@@ -81,14 +83,14 @@ export function PublicNavbar({ onOpenAuth }: PublicNavbarProps) {
               <button
                 type="button"
                 onClick={() => onOpenAuth('login')}
-                className="px-3.5 py-2 rounded-xl text-sm font-semibold text-[#263238] dark:text-[#F3F7F7] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436] whitespace-nowrap shrink-0"
+                className="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-[#1D272C] dark:text-[#F3F7F7] hover:bg-black/5 dark:hover:bg-white/10 whitespace-nowrap shrink-0"
               >
                 Login
               </button>
               <button
                 type="button"
                 onClick={() => onOpenAuth('register')}
-                className="btn-teal px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0"
+                className="btn-teal px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
               >
                 Register
               </button>
@@ -104,50 +106,42 @@ export function PublicNavbar({ onOpenAuth }: PublicNavbarProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-[#263238] dark:text-[#F3F7F7] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436]"
+            className="w-9 h-9 rounded-full liquid-glass-track flex items-center justify-center text-[#1D272C] dark:text-[#F3F7F7]"
           >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Dropdown */}
+      {/* Floating iOS 27 Liquid Glass Mobile Sheet */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-[#E6EBED] dark:border-[#384447] bg-white dark:bg-[#252E30] px-4 py-4 space-y-3">
+        <div className="md:hidden mt-2.5 max-w-7xl mx-auto liquid-glass rounded-[26px] p-3.5 space-y-3 pointer-events-auto">
           <nav className="flex flex-col gap-1 text-sm font-medium">
-            {[
-              { to: '/', label: 'Home', end: true },
-              { to: '/services', label: 'Services' },
-              { to: '/how-it-works', label: 'How It Works' },
-              { to: '/civic-departments', label: 'Departments' },
-              { to: '/about', label: 'About Us' },
-              { to: '/support', label: 'Support' },
-              { to: '/contact', label: 'Contact Us' },
-            ].map((item) => (
+            {PUBLIC_NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
-                  `px-3 py-2.5 rounded-xl ${
+                  `px-4 py-2.5 rounded-2xl ${
                     isActive
-                      ? 'bg-[#E6F7F5] dark:bg-[#20B8A9]/18 text-[#0F6D63] dark:text-[#58D6C7] font-semibold'
-                      : 'text-[#263238] dark:text-[#F3F7F7] hover:bg-[#F5F7F8] dark:hover:bg-[#2B3436]'
+                      ? 'liquid-glass-active text-[#0F6D63] dark:text-[#6CE0D2] font-semibold'
+                      : 'text-[#1D272C] dark:text-[#F3F7F7] hover:bg-black/5 dark:hover:bg-white/10'
                   }`
                 }
               >
-                {item.label}
+                {item.to === '/contact' ? 'Contact Us' : item.label}
               </NavLink>
             ))}
           </nav>
-          <div className="pt-2 border-t border-[#E6EBED] dark:border-[#384447] grid grid-cols-2 gap-2.5">
+          <div className="pt-2.5 border-t border-black/8 dark:border-white/10 grid grid-cols-2 gap-2.5">
             {isAuthenticated && authUser ? (
               <>
                 <Link
                   to="/dashboard"
                   onClick={() => setMobileOpen(false)}
-                  className="btn-teal py-2.5 rounded-xl text-sm font-semibold text-center"
+                  className="btn-teal py-2.5 rounded-full text-sm font-semibold text-center"
                 >
                   Open Portal
                 </Link>
@@ -157,7 +151,7 @@ export function PublicNavbar({ onOpenAuth }: PublicNavbarProps) {
                     setMobileOpen(false);
                     void logout();
                   }}
-                  className="btn-soft-teal py-2.5 rounded-xl text-sm font-semibold"
+                  className="btn-soft-teal py-2.5 rounded-full text-sm font-semibold"
                 >
                   Sign Out
                 </button>
@@ -170,7 +164,7 @@ export function PublicNavbar({ onOpenAuth }: PublicNavbarProps) {
                     setMobileOpen(false);
                     onOpenAuth('login');
                   }}
-                  className="btn-soft-teal py-2.5 rounded-xl text-sm font-semibold"
+                  className="btn-soft-teal py-2.5 rounded-full text-sm font-semibold"
                 >
                   Login
                 </button>
@@ -180,7 +174,7 @@ export function PublicNavbar({ onOpenAuth }: PublicNavbarProps) {
                     setMobileOpen(false);
                     onOpenAuth('register');
                   }}
-                  className="btn-teal py-2.5 rounded-xl text-sm font-semibold"
+                  className="btn-teal py-2.5 rounded-full text-sm font-semibold"
                 >
                   Register
                 </button>

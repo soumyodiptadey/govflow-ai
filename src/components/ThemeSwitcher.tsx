@@ -20,7 +20,7 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
       <div
         role="group"
         aria-label="Theme appearance"
-        className="inline-flex items-center p-0.5 rounded-xl bg-[#EEF2F4] dark:bg-[#202729] border border-[#E6EBED] dark:border-[#384447]"
+        className="inline-flex items-center p-1 rounded-full liquid-glass-track"
       >
         {MODES.map(({ id, label, icon: Icon }) => {
           const active = theme === id;
@@ -32,9 +32,9 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
               aria-label={`Switch to ${label} theme`}
               aria-pressed={active}
               title={`${label} mode`}
-              className={`inline-flex items-center justify-center w-8 h-8 rounded-[10px] text-xs font-medium whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-medium whitespace-nowrap shrink-0 ${
                 active
-                  ? 'bg-white dark:bg-[#323D40] text-[#0F6D63] dark:text-[#6CE0D2] shadow-xs'
+                  ? 'liquid-glass-active text-[#0F6D63] dark:text-[#6CE0D2]'
                   : 'text-[#5C6B73] dark:text-[#A3B1B6] hover:text-[#263238] dark:hover:text-[#F3F7F7]'
               }`}
             >
@@ -50,7 +50,7 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
     <div
       role="group"
       aria-label="Theme appearance"
-      className="inline-flex items-center p-1 rounded-xl bg-[#EEF2F4] dark:bg-[#202729] border border-[#E6EBED] dark:border-[#384447]"
+      className="inline-flex items-center p-1 rounded-full liquid-glass-track"
     >
       {MODES.map(({ id, label, icon: Icon }) => {
         const active = theme === id;
@@ -60,9 +60,9 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
             type="button"
             onClick={() => setTheme(id)}
             aria-pressed={active}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-medium whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 ${
               active
-                ? 'bg-white dark:bg-[#323D40] text-[#0F6D63] dark:text-[#6CE0D2] shadow-xs'
+                ? 'liquid-glass-active text-[#0F6D63] dark:text-[#6CE0D2]'
                 : 'text-[#5C6B73] dark:text-[#A3B1B6] hover:text-[#263238] dark:hover:text-[#F3F7F7]'
             }`}
           >
