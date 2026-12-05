@@ -206,23 +206,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Floating iOS 27 Top Bar */}
-        <header className="sticky top-3 z-30 mx-3 sm:mx-5 lg:mx-6 mt-3 h-14 px-4 sm:px-5 rounded-full liquid-glass flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-3 z-30 mx-3 sm:mx-5 lg:mx-6 mt-3 h-14 px-3 sm:px-5 rounded-full liquid-glass flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden w-9 h-9 rounded-full liquid-glass-track flex items-center justify-center text-[#1D272C] dark:text-[#F3F7F7]"
+              className="lg:hidden w-9 h-9 shrink-0 rounded-full liquid-glass-track flex items-center justify-center text-[#1D272C] dark:text-[#F3F7F7]"
             >
               <Menu className="w-4 h-4" />
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs text-[#55646C] dark:text-[#A3B1B6]">
-                <Link to="/" className="shrink-0 whitespace-nowrap hover:text-[#1D272C] dark:hover:text-[#F3F7F7]">
+                <Link
+                  to="/"
+                  className="shrink-0 whitespace-nowrap font-semibold sm:font-normal text-[#1D272C] sm:text-inherit dark:text-[#F3F7F7] sm:dark:text-inherit hover:text-[#1D272C] dark:hover:text-[#F3F7F7]"
+                >
                   GovFlow Ai
                 </Link>
-                <span aria-hidden="true">/</span>
-                <span className="font-semibold text-[#1D272C] dark:text-[#F3F7F7] truncate">
+                <span aria-hidden="true" className="hidden sm:inline">
+                  /
+                </span>
+                <span className="hidden sm:inline font-semibold text-[#1D272C] dark:text-[#F3F7F7] truncate">
                   {pageTitle}
                 </span>
               </div>
